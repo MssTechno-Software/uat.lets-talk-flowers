@@ -1,0 +1,6 @@
+{
+  "name": "Let's Talk Flowers",
+  "description": "Premium Canadian floral boutique in Toronto offering fresh hand-tied bouquets, luxury floral arrangements, wedding flowers, sympathy tributes, and seasonal collections in English and French.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1413 @@
+# PROJECT: LET'S TALK FLOWERS – COMPLETE PREMIUM E-COMMERCE WEBSITE REDESIGN
+
+## 1. PROJECT OBJECTIVE
+
+I want to completely redesign and upgrade my existing website:
+
+**My website:** https://letstalkflowers.ca/
+
+**Design and functionality reference:** https://www.fnp.ae/
+
+The FNP UAE website should be used as the primary reference for:
+- Header and navigation structure.
+- Premium e-commerce layout.
+- Hero image carousel.
+- Full-width promotional banners.
+- Category browsing.
+- Product cards and product grids.
+- Mega dropdown navigation.
+- Shopping experience.
+- Product detail pages.
+- Visual hierarchy.
+- Customer experience.
+- Responsive design.
+
+IMPORTANT:
+
+Do not copy FNP's branding, logo, copyrighted assets, text, or exact design.
+
+Create an original premium floral e-commerce identity for LET'S TALK FLOWERS, inspired by FNP's professional presentation and shopping experience.
+
+The website must focus exclusively on flowers and floral services.
+
+Do not introduce unrelated products such as cakes, chocolates, electronics, general gift hampers, or other gift categories.
+
+The website should create an immediate WOW experience when visitors open the homepage.
+
+It should feel like a premium, established international floral brand.
+
+---
+
+## 2. FIRST STEP – INSPECT THE EXISTING PROJECT
+
+Before making any changes:
+
+1. Inspect the entire existing codebase.
+2. Identify the current framework, language, package manager and architecture.
+3. Identify the existing e-commerce platform and integrations.
+4. Inspect existing routes, components, assets, product data and styles.
+5. Identify existing website functionality that must be preserved.
+6. Inspect existing logo, flower images, banners and fonts.
+7. Identify existing language support and translation configuration.
+8. Understand the existing product, cart, checkout and account functionality.
+
+Do not blindly replace the existing project.
+
+Do not change the framework or rebuild the backend unnecessarily.
+
+Preserve existing integrations and functionality wherever possible.
+
+Do not remove existing business features.
+
+Create a clear implementation plan and then implement the redesign.
+
+If an existing feature or API is unavailable, do not invent a successful integration. Implement the UI with a clear integration boundary.
+
+---
+
+## 3. BRAND IDENTITY AND DESIGN SYSTEM
+
+Brand name: LET'S TALK FLOWERS
+
+Brand positioning: Premium Floral Boutique.
+
+Target market: Canada.
+
+Currency: CAD ($).
+
+Supported languages:
+- English (default).
+- French.
+
+### Color palette
+
+Create a premium floral palette inspired by the elegant, clean presentation of FNP, but with a unique identity.
+
+Primary Botanical Green: #536B55
+
+Deep Olive: #626B25
+
+Warm Ivory: #F8F4EF
+
+Soft Champagne: #EADBC8
+
+Dusty Rose: #D9A5A5
+
+Soft Blush: #F5E8E6
+
+Pure White: #FFFFFF
+
+Charcoal Typography: #292929
+
+Light Grey: #F3F3F1
+
+Use the colors consistently.
+
+Design rules:
+- Use botanical green for primary actions.
+- Use ivory and white for clean backgrounds.
+- Use dusty rose and champagne for subtle floral accents.
+- Use charcoal for typography.
+- Use premium floral photography.
+- Avoid excessive gradients.
+- Avoid excessive shadows.
+- Avoid overly colorful interfaces.
+- Avoid unnecessary animations.
+- Maintain consistent spacing and typography.
+
+The website should look elegant, luxurious, modern, trustworthy and professional.
+
+### Typography
+
+Use a premium combination:
+
+- Elegant serif typography for important headings.
+- Clean sans-serif typography for navigation, product details and body text.
+- Optional elegant script typography for selected hero headings.
+
+Maintain readable font sizes and proper hierarchy.
+
+### UI style
+
+- Premium e-commerce interface.
+- Spacious layouts.
+- Large product photography.
+- Rounded corners used consistently.
+- Smooth hover effects.
+- Elegant transitions.
+- High-quality imagery.
+- Minimal and professional icons.
+- Consistent buttons.
+- Responsive navigation.
+- Professional mega menus.
+
+---
+
+## 4. GLOBAL HEADER – FOLLOW THE FNP STRUCTURE
+
+Create a premium two-row header inspired by the FNP UAE screenshot.
+
+The header must be consistent throughout the entire website.
+
+### ROW 1 – UTILITY HEADER
+
+Left:
+- Let's Talk Flowers logo.
+- Delivery location / postal code selector.
+
+Center:
+- Large search bar.
+- Search suggestions.
+- Search products by flower name, category or occasion.
+
+Right:
+- Corporate & Events.
+- Language selector: English / Français.
+- Wishlist icon.
+- Shopping bag icon with cart count.
+- Account icon.
+
+Do not include AED or UAE location selectors.
+
+Use Canadian delivery information and CAD currency.
+
+### ROW 2 – MAIN NAVIGATION
+
+Navigation order:
+
+1. Flowers
+2. Occasions
+3. Weddings & Events
+4. Sympathy & Funerals
+5. Seasonal Collections
+6. Flower Gallery
+7. About Us
+
+Use dropdown arrows only for menus that have children.
+
+Flowers, Occasions, Weddings & Events, Sympathy & Funerals, Seasonal Collections and About Us must have dropdown functionality.
+
+Flower Gallery can be a direct link.
+
+### MEGA MENU CONTENT
+
+FLOWERS:
+- Shop All Flowers
+- Flower Bouquets
+- Flower Arrangements
+- Roses
+- Tulips
+- Lilies
+- Orchids
+- Carnations
+- Gerberas
+- Mixed Flowers
+- Flower Baskets
+- Premium Flowers
+
+OCCASIONS:
+- Birthday
+- Anniversary
+- Valentine's Day
+- Congratulations
+- New Baby
+- Thank You
+- Get Well Soon
+- Love & Romance
+- Sympathy
+- Just Because
+- Christmas
+- Mother's Day
+- Thanksgiving
+
+WEDDINGS & EVENTS:
+- Wedding Flowers
+- Bridal Bouquets
+- Bridesmaid Bouquets
+- Ceremony Florals
+- Wedding Arches
+- Head Table Flowers
+- Guest Table Flowers
+- Reception Flowers
+- Hindu Wedding Decorations
+- Muslim Wedding Decorations
+- Custom Event Florals
+
+SYMPATHY & FUNERALS:
+- All Sympathy Flowers
+- Funeral Arrangements
+- Funeral Baskets
+- Standing Sprays
+- Memorial Flowers
+- Condolence Flowers
+- Custom Funeral Arrangements
+
+SEASONAL COLLECTIONS:
+- Current Seasonal Collection
+- Spring Collection
+- Summer Collection
+- Autumn Collection
+- Christmas Collection
+- Valentine's Collection
+- Mother's Day Collection
+- Holiday Collections
+
+ABOUT US:
+- Our Story
+- Our Floral Artistry
+- Our Studio
+- Contact Us
+
+Mega menus should use multiple columns, category headings, elegant images and clear links.
+
+Desktop:
+- Open on hover and click.
+- Animate dropdown appearance smoothly.
+- Rotate the dropdown arrow when opened.
+- Close when clicking outside or navigating.
+
+Mobile:
+- Use a clean hamburger menu.
+- Expand categories using accordion interactions.
+- Make navigation touch-friendly.
+
+Make the header sticky when scrolling.
+
+---
+
+## 5. HOMEPAGE – FOLLOW THIS EXACT SECTION ORDER
+
+This is the most important page.
+
+The homepage should have a premium FNP-style shopping experience, with large photography and visually rich sections.
+
+### SECTION 01 – ANNOUNCEMENT BAR
+
+Add a slim announcement bar above the header.
+
+Example content:
+"Fresh Flowers | Beautifully Arranged | Thoughtful Floral Designs"
+
+Support promotional messages and delivery information.
+
+### SECTION 02 – HEADER
+
+Use the global two-row header defined above.
+
+### SECTION 03 – FULL-WIDTH HERO IMAGE CAROUSEL
+
+This section is extremely important.
+
+I want a large, premium, full-width image carousel similar to the FNP UAE homepage screenshot.
+
+DO NOT make this a small boxed banner.
+
+DO NOT place the hero inside a narrow container.
+
+The image should span the available viewport width.
+
+Design:
+- Full-width floral background images.
+- Large landscape images.
+- Desktop hero approximately 450–550px high, responsive to screen size.
+- Elegant rounded corners if suitable for the desktop layout.
+- Large text on the left.
+- Beautiful floral arrangement photography on the right.
+- Premium text typography.
+- Clear CTA button.
+- Previous and next navigation arrows.
+- Carousel indicators below the image.
+- Smooth slide transitions.
+- Optional subtle preview of neighboring slides on desktop, similar to the reference screenshot.
+
+Create five initial slides:
+
+SLIDE 1 – FRESH FLOWERS
+
+Heading:
+"Flowers That Speak From The Heart"
+
+Description:
+"Beautiful blooms, thoughtfully arranged for life's most meaningful moments."
+
+Button:
+"Explore Flowers"
+
+SLIDE 2 – ANNIVERSARY
+
+Heading:
+"Celebrate Love With Beautiful Blooms"
+
+Description:
+"Make every anniversary unforgettable with elegant floral arrangements."
+
+Button:
+"Shop Anniversary Flowers"
+
+SLIDE 3 – BIRTHDAY
+
+Heading:
+"Make Their Birthday Bloom"
+
+Description:
+"Surprise someone special with fresh and beautiful birthday flowers."
+
+Button:
+"Explore Birthday Flowers"
+
+SLIDE 4 – WEDDINGS
+
+Heading:
+"Your Dream Day, Beautifully Designed"
+
+Description:
+"Discover breathtaking floral arrangements for your special celebration."
+
+Button:
+"Explore Wedding Flowers"
+
+SLIDE 5 – SEASONAL COLLECTION
+
+Heading:
+"Discover The Beauty Of Every Season"
+
+Description:
+"Explore fresh seasonal blooms and unique floral creations."
+
+Button:
+"Explore Collection"
+
+Use real, high-quality floral photography or professionally generated floral assets.
+
+Do not use generic placeholder gradients instead of images.
+
+Ensure text remains readable over photographs.
+
+All carousel buttons must navigate to their relevant pages.
+
+### SECTION 04 – SHOP BY CATEGORY
+
+Heading:
+"Shop By Flower Category"
+
+Display beautiful category cards with large flower images.
+
+Categories:
+- Roses
+- Tulips
+- Lilies
+- Orchids
+- Carnations
+- Gerberas
+- Mixed Flowers
+- Flower Arrangements
+- Flower Baskets
+- Premium Bouquets
+
+Desktop:
+- Show approximately six cards per row where space allows.
+- Use consistent image dimensions.
+- Provide category names.
+- Add subtle hover effects.
+- Include View All Flowers.
+
+Mobile:
+- Use a horizontally scrollable category carousel or two-column grid.
+
+Every category card must navigate to its corresponding category page.
+
+### SECTION 05 – SHOP BY OCCASION
+
+Heading:
+"Flowers For Every Occasion"
+
+Categories:
+- Birthday
+- Anniversary
+- Valentine's Day
+- Congratulations
+- New Baby
+- Thank You
+- Get Well Soon
+- Love & Romance
+- Sympathy
+- Just Because
+
+Use beautiful occasion-specific floral images.
+
+Every card must connect to its relevant occasion listing page.
+
+### SECTION 06 – BEST SELLERS
+
+Heading:
+"Our Best Selling Flowers"
+
+Create a premium product carousel/grid.
+
+Product cards must support:
+- Product image.
+- Product name.
+- Price in CAD.
+- Previous price, when applicable.
+- Discount label, when applicable.
+- Product rating, if available.
+- Wishlist icon.
+- Quick view.
+- Choose Options / Add to Cart.
+- Product detail navigation.
+
+Display four products per row on desktop.
+
+Use real product data where available.
+
+Do not invent product prices or availability.
+
+### SECTION 07 – PREMIUM FLOWER COLLECTION
+
+Heading:
+"Discover Our Premium Collection"
+
+Create a wide promotional section with luxurious flower arrangements.
+
+Include:
+- Premium roses.
+- Luxury bouquets.
+- Exotic flowers.
+- Signature floral arrangements.
+
+Use full-width premium photography and clear CTA buttons.
+
+### SECTION 08 – SEASONAL FLOWER COLLECTION
+
+Heading:
+"Seasonal Blooms, Beautiful Moments"
+
+Show current seasonal flowers and collections.
+
+Include:
+- Seasonal collection banner.
+- Seasonal category cards.
+- Featured products.
+- Explore Collection CTA.
+
+Make the content configurable for different seasons and holidays.
+
+### SECTION 09 – FLOWERS BY COLOUR
+
+Heading:
+"Find Flowers By Colour"
+
+Categories:
+- Red Flowers
+- Pink Flowers
+- White Flowers
+- Yellow Flowers
+- Purple Flowers
+- Orange Flowers
+- Mixed Colours
+
+Use floral photography and colour-based browsing.
+
+### SECTION 10 – WEDDINGS & EVENTS
+
+Heading:
+"Beautiful Flowers For Your Special Day"
+
+Use a large full-width wedding floral photograph.
+
+Include service cards:
+- Bridal Bouquets.
+- Bridesmaid Bouquets.
+- Ceremony Florals.
+- Wedding Arches.
+- Head Table Flowers.
+- Guest Table Flowers.
+- Reception Decorations.
+- Custom Event Florals.
+
+CTA:
+"Explore Wedding Flowers"
+
+Secondary CTA:
+"Request A Custom Quote"
+
+Connect to the Weddings & Events pages.
+
+### SECTION 11 – SYMPATHY & FUNERAL FLOWERS
+
+Heading:
+"Express Your Love And Sympathy Through Flowers"
+
+Use respectful, elegant white and soft floral imagery.
+
+Include:
+- Sympathy Bouquets.
+- Funeral Arrangements.
+- Standing Sprays.
+- Funeral Baskets.
+- Memorial Flowers.
+- Custom Funeral Designs.
+
+Mention short-notice funeral enquiries where applicable.
+
+CTA:
+"Explore Sympathy Flowers"
+
+### SECTION 12 – OUR FLORAL ARTISTRY
+
+Heading:
+"The Art Of Beautiful Flowers"
+
+Use a premium editorial layout.
+
+Include:
+- Our floral design philosophy.
+- Daily fresh flower selection.
+- International flower sourcing.
+- Unique arrangements.
+- Experienced floral designers.
+- Personalized floral services.
+
+Use beautiful florist-at-work photography.
+
+CTA:
+"Discover Our Story"
+
+### SECTION 13 – FLOWER GALLERY
+
+Heading:
+"Explore Our Flower Gallery"
+
+Create an attractive visual gallery of flowers and floral arrangements.
+
+Include:
+- Flower photography.
+- Flower names.
+- Flower categories.
+- Flower meanings where existing content is available.
+
+CTA:
+"Explore Flower Gallery"
+
+### SECTION 14 – CUSTOMER REVIEWS
+
+Heading:
+"What Our Customers Say"
+
+Create a professional testimonial carousel.
+
+Include customer name, review, rating and source only when actual review data is available.
+
+Do not invent reviews or ratings.
+
+### SECTION 15 – PERSONALIZED FLORAL QUOTE
+
+Heading:
+"Have A Special Floral Vision?"
+
+Create a premium enquiry section.
+
+Include:
+- Name.
+- Email.
+- Phone.
+- Event type.
+- Required date.
+- Floral requirements.
+- Budget range, if appropriate.
+- Additional message.
+- Image upload, if supported.
+
+Button:
+"Request A Personalized Quote"
+
+Add proper validation and submission feedback.
+
+Preserve existing enquiry functionality if available.
+
+### SECTION 16 – GIFT CARDS
+
+Keep the existing floral gift card offering.
+
+Heading:
+"Give The Gift Of Beautiful Flowers"
+
+Description:
+"Let them choose their favourite flowers and create their own special moment."
+
+Connect to the existing gift card functionality.
+
+Do not expand this into a general gift store.
+
+### SECTION 17 – NEWSLETTER
+
+Heading:
+"Stay In Bloom"
+
+Include:
+- Email address.
+- Subscribe button.
+- Success state.
+- Validation.
+- French translation.
+
+Use the existing newsletter integration if available.
+
+### SECTION 18 – FOOTER
+
+Create a premium multi-column footer.
+
+Column 1 – Shop:
+- All Flowers
+- Roses
+- Tulips
+- Lilies
+- Orchids
+- Best Sellers
+
+Column 2 – Occasions:
+- Birthday
+- Anniversary
+- Valentine's Day
+- Congratulations
+- New Baby
+- Sympathy
+
+Column 3 – Floral Services:
+- Weddings
+- Events
+- Funeral Flowers
+- Custom Arrangements
+- Personalized Quote
+
+Column 4 – Company:
+- About Us
+- Our Story
+- Flower Gallery
+- Contact Us
+
+Column 5 – Customer Support:
+- Shipping Information
+- Delivery Information
+- Returns Policy
+- Privacy Policy
+- Terms & Conditions
+- FAQs
+
+Also include:
+- Business contact information.
+- Social media links.
+- Newsletter subscription.
+- Language selector.
+- CAD currency information.
+
+Use actual business information from the existing website.
+
+---
+
+## 6. CREATE ALL CONNECTED PAGES
+
+Do not create a homepage with non-functional navigation.
+
+Create complete, reusable page templates and connect every homepage section and navigation item to its appropriate page.
+
+### A. FLOWER SHOP PAGES
+
+Create:
+- All Flowers page.
+- Flower Bouquets page.
+- Flower Arrangements page.
+- Roses page.
+- Tulips page.
+- Lilies page.
+- Orchids page.
+- Carnations page.
+- Gerberas page.
+- Mixed Flowers page.
+- Flower Baskets page.
+- Premium Flowers page.
+
+Each page must include:
+- Breadcrumb navigation.
+- Category hero banner.
+- Page title and description.
+- Product count when available.
+- Filters.
+- Sorting.
+- Product grid.
+- Pagination or load more.
+- Related categories.
+- Related products.
+
+Filters:
+- Price.
+- Flower type.
+- Colour.
+- Occasion.
+- Availability, where supported.
+
+Sorting:
+- Featured.
+- Best Selling.
+- Price Low to High.
+- Price High to Low.
+- Newest.
+
+### B. OCCASION PAGES
+
+Create individual pages for:
+- Birthday Flowers.
+- Anniversary Flowers.
+- Valentine's Day Flowers.
+- Congratulations Flowers.
+- New Baby Flowers.
+- Thank You Flowers.
+- Get Well Soon Flowers.
+- Love & Romance Flowers.
+- Sympathy Flowers.
+- Just Because Flowers.
+- Christmas Flowers.
+- Mother's Day Flowers.
+- Thanksgiving Flowers.
+
+Use reusable occasion page templates.
+
+Each occasion page should have a unique heading, banner, description, product selection and related categories.
+
+### C. WEDDINGS & EVENTS PAGES
+
+Create:
+- Weddings Overview.
+- Bridal Bouquets.
+- Bridesmaid Bouquets.
+- Ceremony Florals.
+- Wedding Arches.
+- Head Table Flowers.
+- Guest Table Flowers.
+- Reception Flowers.
+- Hindu Wedding Decorations.
+- Muslim Wedding Decorations.
+- Custom Event Floral Design.
+
+Include:
+- Full-width wedding hero.
+- Service descriptions.
+- Image galleries.
+- Portfolio sections.
+- Service details.
+- Enquiry forms.
+- Quote request CTA.
+
+Use existing wedding content and images wherever possible.
+
+### D. SYMPATHY & FUNERAL PAGES
+
+Create:
+- Sympathy Overview.
+- Funeral Flowers.
+- Funeral Baskets.
+- Standing Sprays.
+- Memorial Flowers.
+- Condolence Arrangements.
+- Custom Funeral Designs.
+
+Use an elegant, respectful design.
+
+Include product collections and custom enquiry functionality.
+
+### E. SEASONAL COLLECTION PAGES
+
+Create:
+- Seasonal Collection Overview.
+- Spring Collection.
+- Summer Collection.
+- Autumn Collection.
+- Christmas Collection.
+- Valentine's Collection.
+- Mother's Day Collection.
+- Holiday Collections.
+
+Use reusable seasonal page templates.
+
+### F. FLOWER GALLERY
+
+Create a dedicated Flower Gallery page.
+
+Include:
+- Flower image gallery.
+- Flower names.
+- Flower descriptions.
+- Flower colours.
+- Flower meanings, if available.
+- Related products.
+
+Use a premium image grid and responsive gallery.
+
+### G. ABOUT US PAGES
+
+Create:
+- About Us.
+- Our Story.
+- Our Floral Artistry.
+- Our Studio.
+- Contact Us.
+
+Preserve the existing family-owned business identity and actual business information.
+
+### H. PERSONALIZED QUOTE PAGE
+
+Create a dedicated custom floral enquiry page.
+
+Include:
+- Event details.
+- Floral preferences.
+- Date.
+- Budget.
+- Contact details.
+- Message.
+- Optional image upload.
+
+Implement form validation and success/error states.
+
+### I. GIFT CARD PAGE
+
+Preserve the existing flower gift card functionality and create a premium gift card landing page.
+
+### J. SEARCH RESULTS PAGE
+
+Create:
+- Search input.
+- Search suggestions.
+- Search results.
+- Matching flower categories.
+- Product cards.
+- Empty search state.
+
+### K. PRODUCT DETAILS PAGE
+
+Create a complete product details template.
+
+Include:
+- Large product image gallery.
+- Product name.
+- Price in CAD.
+- Product description.
+- Available options.
+- Flower colours.
+- Bouquet sizes.
+- Quantity selector.
+- Delivery date selection, if supported.
+- Personal message, if supported.
+- Add to Cart.
+- Wishlist.
+- Related products.
+- Recently viewed products.
+
+Do not invent delivery promises or unavailable product customizations.
+
+### L. SHOPPING CART PAGE
+
+Preserve and improve existing cart functionality.
+
+Include:
+- Product images.
+- Product names.
+- Selected options.
+- Quantity controls.
+- Remove item.
+- Subtotal.
+- Applicable shipping and taxes.
+- Checkout CTA.
+
+### M. WISHLIST PAGE
+
+Include:
+- Saved products.
+- Remove from wishlist.
+- Add to cart.
+- Empty wishlist state.
+
+### N. ACCOUNT PAGES
+
+Preserve existing authentication and account functionality.
+
+Include, where supported:
+- Login.
+- Registration.
+- Account details.
+- Order history.
+- Order details.
+- Address management.
+
+Do not create fake authentication or order records.
+
+---
+
+## 7. ALL PAGES MUST BE CONNECTED
+
+Implement a consistent navigation and routing system.
+
+Expected user journeys:
+
+Journey 1:
+Homepage → Flowers → Roses → Product Listing → Product Details → Add to Cart → Cart.
+
+Journey 2:
+Homepage → Occasions → Birthday → Birthday Products → Product Details.
+
+Journey 3:
+Homepage → Weddings → Bridal Bouquets → Portfolio → Custom Quote.
+
+Journey 4:
+Homepage → Sympathy → Funeral Flowers → Product Details or Enquiry.
+
+Journey 5:
+Homepage → Seasonal Collections → Seasonal Products → Product Details.
+
+Journey 6:
+Homepage → Flower Gallery → Flower Details → Related Products.
+
+Journey 7:
+Header → Search → Search Results → Product Details.
+
+Journey 8:
+Header → Wishlist → Saved Products → Add to Cart.
+
+Every menu, button, image card, CTA, breadcrumb and footer link must have a valid destination or functional action.
+
+No dead links.
+
+No buttons that only look functional.
+
+Preserve existing platform routing and product integrations wherever possible.
+
+---
+
+## 8. ENGLISH AND FRENCH SUPPORT
+
+The entire website must support exactly two languages:
+
+1. English – Default.
+2. French – Secondary.
+
+Add a language selector in the header.
+
+When users select French:
+- Navigation changes to French.
+- Mega menus change to French.
+- Homepage content changes to French.
+- Product category labels change to French.
+- Buttons change to French.
+- Forms change to French.
+- Validation messages change to French.
+- Footer changes to French.
+- Loading and error messages change to French.
+
+Keep the language selection when navigating between pages.
+
+Use the existing translation infrastructure if available.
+
+If no translation infrastructure exists, implement a centralized, maintainable i18n system.
+
+Do not scatter hardcoded language conditions throughout components.
+
+Do not translate product identifiers, SKU values, prices or technical data.
+
+Never mix English and French accidentally.
+
+---
+
+## 9. LOADING EXPERIENCE – VERY IMPORTANT
+
+I want professional skeleton loaders throughout the entire website.
+
+Do not display blank white screens while content is loading.
+
+### Global loading
+
+Create a premium initial loading experience:
+- Branded logo.
+- Subtle floral loading animation.
+- Smooth transition into the page.
+
+Avoid unnecessarily long artificial loading delays.
+
+### Homepage skeleton
+
+While homepage data is loading:
+- Hero banner skeleton.
+- Category card skeletons.
+- Product card skeletons.
+- Promotional banner skeletons.
+- Content section skeletons.
+
+### Product listing skeleton
+
+Show:
+- Breadcrumb skeleton.
+- Page title skeleton.
+- Filter skeleton.
+- Product image skeleton.
+- Product title skeleton.
+- Price skeleton.
+- Button skeleton.
+
+### Product details skeleton
+
+Show:
+- Image gallery skeleton.
+- Product information skeleton.
+- Price skeleton.
+- Options skeleton.
+- Delivery selector skeleton.
+- Add to cart button skeleton.
+
+### Search skeleton
+
+Show search result placeholders while results are loading.
+
+### Cart and wishlist skeleton
+
+Show structured loading placeholders.
+
+### Mega menu loading
+
+If menu content is loaded dynamically, display a compact loading state.
+
+### Loader design rules
+
+- Use skeleton shimmer animations.
+- Match skeleton dimensions to final content.
+- Avoid layout shifts.
+- Avoid unnecessary spinners.
+- Use subtle animations.
+- Respect reduced-motion settings.
+- Add error states with Retry actions.
+- Add empty states when there is no content.
+- Keep loading states accessible.
+
+Do not show a full-screen loader for every small action.
+
+---
+
+## 10. RESPONSIVE DESIGN
+
+The website must work professionally on:
+
+- Large desktop.
+- Standard desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Desktop:
+- Full navigation.
+- Mega menus.
+- Large full-width hero carousel.
+- Four-column product grids.
+- Large floral photography.
+
+Tablet:
+- Responsive navigation.
+- Two or three-column product grids.
+- Optimized banners.
+
+Mobile:
+- Compact branded header.
+- Hamburger navigation.
+- Search access.
+- Language selection.
+- Wishlist and cart access.
+- Two-column product grids.
+- Full-width mobile hero images.
+- Touch-friendly carousel.
+- Accordion navigation.
+- Responsive forms.
+
+No horizontal overflow.
+
+No broken image dimensions.
+
+No text overlapping photographs.
+
+---
+
+## 11. ANIMATIONS AND INTERACTIONS
+
+Create polished, restrained animations:
+
+- Smooth hero carousel transitions.
+- Product image hover zoom.
+- Button hover states.
+- Mega menu transitions.
+- Category card hover effects.
+- Smooth scrolling.
+- Wishlist interaction feedback.
+- Cart confirmation feedback.
+- Accordion transitions.
+- Image gallery interactions.
+
+Use professional transitions rather than excessive motion.
+
+Do not sacrifice page performance for animations.
+
+---
+
+## 12. SEO AND PERFORMANCE
+
+Implement:
+- Unique page titles.
+- Meta descriptions.
+- Semantic HTML.
+- Proper heading hierarchy.
+- Image alt text.
+- Product structured data when appropriate.
+- Breadcrumb structured data when appropriate.
+- Canonical URLs where appropriate.
+- Proper internal linking.
+- Descriptive URLs.
+- Optimized images.
+- Lazy loading below the fold.
+- Responsive image sizes.
+- Avoid unnecessary dependencies.
+- Avoid duplicate components.
+- Avoid duplicate API requests.
+- Preserve existing SEO URLs where possible.
+- Use redirects when an existing URL must change.
+
+Do not break existing indexed URLs unnecessarily.
+
+---
+
+## 13. COMPONENT ARCHITECTURE
+
+Build reusable components instead of repeating code.
+
+Suggested components:
+
+- AnnouncementBar
+- SiteHeader
+- UtilityHeader
+- MainNavigation
+- MegaMenu
+- MobileNavigation
+- SearchBar
+- LanguageSwitcher
+- HeroCarousel
+- HeroSlide
+- SectionHeading
+- CategoryCard
+- CategoryCarousel
+- OccasionCard
+- ProductCard
+- ProductGrid
+- ProductCarousel
+- ProductFilters
+- ProductSort
+- ProductGallery
+- ProductDetails
+- Breadcrumbs
+- SkeletonLoader
+- ProductCardSkeleton
+- CategorySkeleton
+- PageLoader
+- EmptyState
+- ErrorState
+- NewsletterSection
+- ReviewCarousel
+- QuoteForm
+- SiteFooter
+
+Use shared page templates for categories, occasions and service pages.
+
+Keep code clean, maintainable and modular.
+
+Do not create one enormous component containing the entire website.
+
+---
+
+## 14. FUNCTIONALITY AND DATA INTEGRATION
+
+Before implementing any integration, inspect the existing platform and APIs.
+
+Preserve:
+- Existing product data.
+- Product prices.
+- Product images.
+- Categories.
+- Cart functionality.
+- Checkout functionality.
+- Account functionality.
+- Existing forms.
+- Existing business integrations.
+- Existing SEO configuration.
+
+Use real existing data wherever available.
+
+Do not replace real functionality with fake mock functionality.
+
+If data is unavailable, use clearly identified temporary development data without pretending it is production data.
+
+Never invent product stock, reviews, delivery times or order statuses.
+
+---
+
+## 15. QUALITY CHECKLIST
+
+Before considering the redesign complete, verify all of the following:
+
+HEADER:
+- Logo displays correctly.
+- Search works.
+- English/French selector works.
+- All dropdowns work.
+- Mega menus are responsive.
+- Cart and wishlist are connected.
+- Header is sticky.
+- Mobile navigation works.
+
+HOMEPAGE:
+- Announcement bar.
+- Header.
+- Full-width hero carousel.
+- Five slides.
+- Carousel arrows.
+- Carousel indicators.
+- Shop By Category.
+- Shop By Occasion.
+- Best Sellers.
+- Premium Collection.
+- Seasonal Collection.
+- Flowers By Colour.
+- Weddings & Events.
+- Sympathy & Funerals.
+- Floral Artistry.
+- Flower Gallery.
+- Reviews.
+- Personalized Quote.
+- Gift Cards.
+- Newsletter.
+- Footer.
+
+PAGES:
+- Every navigation item opens the correct page.
+- Every category card opens the correct category.
+- Product cards open product details.
+- Breadcrumbs work.
+- Search results work.
+- Product options work where supported.
+- Cart works.
+- Wishlist works.
+- Forms validate and submit correctly.
+
+LANGUAGES:
+- English works across every page.
+- French works across every page.
+- No missing translations.
+- Language persists across navigation.
+
+LOADING:
+- Homepage skeletons work.
+- Product listing skeletons work.
+- Product detail skeletons work.
+- Search loading works.
+- Error states work.
+- Empty states work.
+
+RESPONSIVE:
+- Desktop.
+- Tablet.
+- Mobile.
+- No horizontal overflow.
+- No broken layouts.
+
+PERFORMANCE:
+- No console errors.
+- No broken imports.
+- No unnecessary API requests.
+- No broken image links.
+- No route errors.
+- No unnecessary layout shifts.
+
+---
+
+## 16. IMPLEMENTATION INSTRUCTIONS
+
+Work in a structured manner.
+
+Phase 1:
+Inspect the existing codebase and produce an implementation plan.
+
+Phase 2:
+Create the design system, global styles, typography and reusable components.
+
+Phase 3:
+Build the global header, navigation, mega menus and language switcher.
+
+Phase 4:
+Build the complete homepage, including the full-width hero carousel and all 18 sections.
+
+Phase 5:
+Build the connected flower category and occasion pages.
+
+Phase 6:
+Build weddings, events, sympathy, funeral, seasonal, gallery and about pages.
+
+Phase 7:
+Build product details, search, cart, wishlist and account experiences while preserving existing functionality.
+
+Phase 8:
+Implement all English/French translations.
+
+Phase 9:
+Implement skeleton loaders, error states, empty states and responsive layouts.
+
+Phase 10:
+Test every route, link, interaction, language and responsive breakpoint.
+
+IMPORTANT WORKING RULES:
+
+1. Do not stop after creating the homepage.
+2. Create all pages described in this specification.
+3. Connect all pages and navigation items.
+4. Do not remove existing business functionality.
+5. Do not introduce unrelated gift categories.
+6. Do not use generic placeholder images when suitable floral photography is available.
+7. Do not use narrow boxed images for the main homepage hero.
+8. Use full-width landscape photography for the hero carousel and promotional banners.
+9. Keep the design consistent across every page.
+10. Do not change the existing backend unnecessarily.
+11. Do not claim a feature is complete unless it has been implemented and tested.
+12. Fix errors before moving to the next phase.
+13. Keep the code production-ready and maintainable.
+
+At the end, provide:
+- Summary of implemented pages.
+- List of created and modified files.
+- Routes and navigation map.
+- Existing integrations preserved.
+- Features that are functional.
+- Features requiring backend or platform support.
+- Testing results.
+- Remaining issues, if any.
+
+## FINAL DESIGN EXPECTATION
+
+When someone visits LET'S TALK FLOWERS, they should immediately feel that they are visiting a premium, beautifully designed floral e-commerce brand.
+
+The homepage should have the visual impact of FNP UAE:
+- Beautiful full-width hero carousel.
+- Large premium flower photographs.
+- Excellent typography.
+- Professional navigation.
+- Rich category sections.
+- Attractive product cards.
+- Elegant promotional banners.
+- Smooth interactions.
+- Consistent premium design.
+
+However, the identity, imagery, colors, content and shopping categories must belong to LET'S TALK FLOWERS.
+
+The complete website must feel cohesive, luxurious, modern, responsive and trustworthy.
+
+**Build the complete experience, not just a visual mockup.**

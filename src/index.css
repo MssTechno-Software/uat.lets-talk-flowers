@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+@theme {
+  --color-olive-primary: #5A6216;
+  --color-olive-dark: #484F11;
+  --color-olive-deep: #4B5210;
+  --color-olive-forest: #363C0A;
+  --color-ivory: #F8F5F0;
+  --color-alabaster: #FAF7F2;
+  --color-champagne: #EFE7DC;
+  --color-sand-border: #EAE4D8;
+  --color-warm-gold: #EAE0B5;
+  --color-festive-red: #D62828;
+  --color-delivery-amber: #C86A22;
+  --color-charcoal: #1F2421;
+  --color-muted: #646865;
+
+  --font-script: "Great Vibes", "Alex Brush", cursive;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #1F2421;
+    background-color: #FFFFFF;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: var(--font-sans);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .font-script {
+    font-family: var(--font-script);
+    letter-spacing: 0;
+  }
+
+  .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #5A6216;
+  }
+
+  :focus-visible {
+    outline: 2px solid #5A6216;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp warm alabaster shimmer matching the skeleton loading reference */
+@keyframes ltfShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #F5F4F1 25%,
+    #ECEAE4 42%,
+    #F5F4F1 65%
+  );
+  background-size: 350% 100%;
+  animation: ltfShimmer 1.45s ease-in-out infinite;
+}
+
+/* Myntra-style Heart Pop & Sparkle Burst */
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.42);
+  }
+  55% {
+    transform: scale(0.92);
+  }
+  80% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-heart-pop {
+  animation: heartPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Header icon celebratory bounce when flying heart or bag lands */
+@keyframes iconTargetBump {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(90, 98, 22, 0.42);
+  }
+  35% {
+    transform: scale(1.26);
+    box-shadow: 0 0 0 10px rgba(90, 98, 22, 0);
+  }
+  65% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(90, 98, 22, 0);
+  }
+}
+
+.animate-icon-bump {
+  animation: iconTargetBump 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes wishlistTargetBump {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(214, 40, 40, 0.45);
+  }
+  35% {
+    transform: scale(1.28);
+    box-shadow: 0 0 0 11px rgba(214, 40, 40, 0);
+  }
+  65% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(214, 40, 40, 0);
+  }
+}
+
+.animate-wishlist-bump {
+  animation: wishlistTargetBump 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle entrance animation for sections & cards */
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Heart sparkle ring burst */
+@keyframes petalRingBurst {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.animate-petal-ring {
+  animation: petalRingBurst 0.55s ease-out forwards;
+}
+
+/* Hide horizontal scrollbar cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .skeleton-shimmer {
+    animation: none;
+    background: #F5F4F1;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
