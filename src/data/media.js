@@ -14,6 +14,11 @@ import heroWeddingEditorial from '../assets/images/hero-carousel/hero_wedding_fl
 import heroAtelierEditorial from '../assets/images/hero_atelier_editorial_1795758475495.jpg';
 
 
+import heroChristmasHandheld from '../assets/images/hero-carousel/hero_christmas_handheld.png';
+import heroChristmasGiftSanta from '../assets/images/hero-carousel/hero_christmas_gift_santa.png';
+import heroNewYearBouquet from '../assets/images/hero-carousel/hero_new_year_bouquet.png';
+import heroNewYearCleanBanner from  '../assets/images/hero-carousel/hero_new_year_clean_banner.png';
+
 /* =========================================================
    GENERAL HERO IMAGES
    ========================================================= */
@@ -33,25 +38,26 @@ import heroSeasonalCollection from '../assets/images/hero_seasonal_collection_17
    CHRISTMAS COLLECTION PRODUCTS
    ========================================================= */
 
-import prodChristmasHolly from '../assets/images/prod_christmas_holly_1795763496444.jpg';
+import prodChristmasHolly from '../assets/images/products/christmas/prod_christmas_holly.png';
 
-import prodChristmasYuletide from '../assets/images/prod_christmas_yuletide_1795763496684.jpg';
+import prodChristmasYuletide from '../assets/images/products/christmas/prod_christmas_yuletide.png';
 
-import prodChristmasWarmWishes from '../assets/images/prod_christmas_warm_wishes_1795763496325.jpg';
+import prodChristmasWarmWishes from '../assets/images/products/christmas/prod_christmas_warm_wishes.png';
 
-import prodChristmasSeasonsCheer from '../assets/images/prod_christmas_seasons_cheer_1795763496446.jpg';
+import prodChristmasSeasonsCheer from '../assets/images/products/christmas/prod_christmas_seasons_cheer.png';
 
-import prodSantaBabyChristmas from '../assets/images/prod_santa_baby_christmas_1795773446411.jpg';
+import prodSantaBabyChristmas from '../assets/images/products/christmas/prod_santa_baby_christmas.png';
 
-import prodChristmasCenterpiece from '../assets/images/prod_christmas_centerpiece_1795758480914.jpg';
+import prodChristmasCenterpiece from '../assets/images/products/christmas/prod_christmas_centerpiece.png';
+
+import prodChristmasPoinsettiaBox from '../assets/images/products/christmas/prod_divine_christmas_arrangement.png';
+
+import prodChristmasWinterBouquet from '../assets/images/products/christmas/prod_amaryllis_fantasy_christmas.png';
 
 import prodChristmasWreath from '../assets/images/prod_christmas_wreath_1795758475490.jpg';
 
 import prodChristmasTreeFloral from '../assets/images/prod_christmas_tree_floral_1795758475933.jpg';
 
-import prodChristmasPoinsettiaBox from '../assets/images/prod_christmas_poinsettia_box_1795758514173.jpg';
-
-import prodChristmasWinterBouquet from '../assets/images/prod_christmas_winter_bouquet_1795758522491.jpg';
 
 
 /* =========================================================
@@ -124,6 +130,12 @@ export const MEDIA = {
   heroAnniversaryEditorial,
   heroWeddingEditorial,
   heroAtelierEditorial,
+
+  // New carousel theme for seson
+  heroChristmasHandheld,
+  heroChristmasGiftSanta,
+  heroNewYearBouquet,
+  heroNewYearCleanBanner,
 
   // General Hero Images
   heroFreshFlowers,

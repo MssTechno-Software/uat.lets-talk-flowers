@@ -15,6 +15,108 @@ const BULB_COLORS = ['#E5484D', '#F5C451', '#3FA66B', '#FFE9B0'];
 const BULB_COUNT = 25; // 5 swags x 5 bulbs
 
 /* ------------------------------------------------------------------ */
+/* Heading: nicer fonts + Santa hat on the first letter                 */
+/*  Fonts: Playfair Display (serif) + Great Vibes (script)              */
+/* ------------------------------------------------------------------ */
+const HEADING_CSS = `
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Great+Vibes&display=swap');
+
+  .xh-title {
+    font-size: clamp(26px, 5.2vw, 58px);
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap; /* always a single line */
+    margin: 0;
+    padding-top: 0.42em; /* room for the hat */
+  }
+  .xh-first {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #2F4A24;
+    text-shadow: 0 2px 0 rgba(255,255,255,0.7), 0 6px 14px rgba(47,74,36,0.14);
+  }
+  .xh-cap { position: relative; display: inline-block; }
+  .xh-hat {
+    position: absolute;
+    left: -0.14em;
+    top: -0.5em;
+    width: 0.9em;
+    height: auto;
+    transform: rotate(-16deg);
+    transform-origin: 60% 90%;
+    filter: drop-shadow(0 3px 3px rgba(60,20,20,0.25));
+    pointer-events: none;
+    animation: xhSway 4.5s ease-in-out infinite alternate;
+  }
+  .xh-second {
+    font-family: 'Great Vibes', 'Playfair Display', cursive;
+    font-weight: 400;
+    font-size: 1.18em;
+    margin-left: 0.1em;
+    vertical-align: baseline;
+    background: linear-gradient(100deg, #A91F29 0%, #C9433D 40%, #C9A24D 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    padding: 0 0.08em;
+  }
+  @keyframes xhSway {
+    from { transform: rotate(-18deg); }
+    to   { transform: rotate(-13deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .xh-hat { animation: none; } }
+`;
+
+function SantaHat({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 110 80" aria-hidden="true">
+      <defs>
+        <linearGradient id="xhRed" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#E0434D" />
+          <stop offset="0.6" stopColor="#B3202A" />
+          <stop offset="1" stopColor="#7E1219" />
+        </linearGradient>
+        <linearGradient id="xhFur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#E9E1D2" />
+        </linearGradient>
+      </defs>
+      <path d="M12 58 C8 32 30 10 58 12 C78 13 94 26 100 46 C102 54 100 60 96 62 L16 62 Z" fill="url(#xhRed)" />
+      <path d="M26 50 C28 32 42 20 60 19" stroke="rgba(255,255,255,0.28)" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M70 24 C84 30 92 42 94 56" stroke="rgba(0,0,0,0.16)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      <rect x="4" y="52" width="100" height="20" rx="10" fill="url(#xhFur)" stroke="#E2D9C8" strokeWidth="0.8" />
+      {[14, 28, 42, 56, 70, 84, 96].map((x, i) => (
+        <circle key={x} cx={x} cy={62 + (i % 2 ? 2 : -1)} r="6" fill="#FFFFFF" stroke="#E9E1D2" strokeWidth="0.6" />
+      ))}
+      <circle cx="101" cy="46" r="10" fill="url(#xhFur)" stroke="#E2D9C8" strokeWidth="0.8" />
+      {[[97, 42], [105, 43], [100, 51], [106, 50], [96, 49]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="3.4" fill="#FFFFFF" />
+      ))}
+    </svg>
+  );
+}
+
+function ChristmasHeading({ first = 'Christmas', second = 'Best Sellers' }) {
+  return (
+    <>
+      <style>{HEADING_CSS}</style>
+      <h2 className="xh-title">
+        <span className="xh-first">
+          <span className="xh-cap">
+            <SantaHat className="xh-hat" />
+            {first.charAt(0)}
+          </span>
+          {first.slice(1)}
+        </span>{' '}
+        <span className="xh-second">{second}</span>
+      </h2>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Garland wire shape: 5 drooping swags                                */
 /* ------------------------------------------------------------------ */
 const swagY = (x) => 5 + 13 * Math.sin(Math.PI * ((x % 20) / 20));
@@ -541,11 +643,10 @@ export function HorizontalProductCarousel({
 
   return (
     <section
-      className={`relative overflow-hidden ${
-        isChristmas
+      className={`relative overflow-hidden ${isChristmas
           ? `py-14 sm:py-16 xmas-bg ${calm ? 'xmas-calm' : ''}`
           : `py-11 sm:py-13 ${bgClass}`
-      }`}
+        }`}
     >
       <style>{`
         .xmas-bg {
@@ -841,13 +942,12 @@ export function HorizontalProductCarousel({
       >
         {/* Section Heading */}
         <div
-          className={`flex flex-col gap-5 ${
-            isChristmas
+          className={`flex flex-col gap-5 ${isChristmas
               ? 'items-center text-center pt-16 sm:pt-20 px-4 sm:px-6 mb-0'
               : 'sm:flex-row sm:items-end justify-between mb-8'
-          }`}
+            }`}
         >
-          <div className="max-w-3xl">
+          <div className={isChristmas ? 'w-full' : 'max-w-3xl'}>
             {isChristmas ? (
               <>
                 <div className="xmas-badge inline-flex items-center gap-2 mb-4 px-4 py-1.5 rounded-full border border-[#C9A24B]/50 bg-white/85 backdrop-blur-sm">
@@ -858,9 +958,8 @@ export function HorizontalProductCarousel({
                   <Sparkles className="w-3.5 h-3.5 text-[#C9A24B]" />
                 </div>
 
-                <h2 className="xmas-title font-heading text-[32px] sm:text-[44px] lg:text-[54px] leading-tight font-semibold">
-                  {title || 'A Christmas in Bloom'}
-                </h2>
+                {/* New heading: Playfair + Great Vibes, Santa hat on the "C" */}
+                <ChristmasHeading first="Christmas" second="Best Sellers" />
 
                 <div className="flex items-center justify-center gap-3 mt-4">
                   <span className="xmas-line h-px w-16 sm:w-24 bg-gradient-to-r from-transparent to-[#C9A24B]" />
@@ -871,7 +970,7 @@ export function HorizontalProductCarousel({
             ) : (
               <>
                 {badgeText && (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5A6216] mb-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8B7355] mb-2">
                     <Sparkles className="w-3.5 h-3.5" />
                     {badgeText}
                   </span>
@@ -903,61 +1002,64 @@ export function HorizontalProductCarousel({
         <div className="relative group/track">
           <div
             ref={scrollRef}
-            className={`flex overflow-x-auto no-scrollbar scroll-smooth ${
-              isChristmas ? 'xmas-track' : 'gap-4 sm:gap-5 pb-4'
-            }`}
+            className={`flex overflow-x-auto no-scrollbar scroll-smooth ${isChristmas ? 'xmas-track' : 'gap-4 sm:gap-5 pb-4'
+              }`}
           >
             {isLoading
               ? Array.from({ length: 8 }).map((_, index) => (
+                <div
+                  key={`product-skeleton-${index}`}
+                  style={
+                    isChristmas
+                      ? { animationDelay: `${Math.min(index, 8) * 80}ms` }
+                      : undefined
+                  }
+                  className={
+                    isChristmas
+                      ? 'product-slide xmas-slide'
+                      : 'product-slide w-[228px] sm:w-[255px] lg:w-[272px] shrink-0'
+                  }
+                >
                   <div
-                    key={`product-skeleton-${index}`}
-                    style={
-                      isChristmas
-                        ? { animationDelay: `${Math.min(index, 8) * 80}ms` }
-                        : undefined
-                    }
                     className={
                       isChristmas
-                        ? 'product-slide xmas-slide'
-                        : 'product-slide w-[228px] sm:w-[255px] lg:w-[272px] shrink-0'
+                        ? 'rounded-2xl bg-white border border-[#E6D8B5] p-2 shadow-[0_8px_24px_rgba(37,75,56,0.08)]'
+                        : ''
                     }
                   >
-                    <div
-                      className={
-                        isChristmas
-                          ? 'rounded-2xl bg-white border border-[#E6D8B5] p-2 shadow-[0_8px_24px_rgba(37,75,56,0.08)]'
-                          : ''
-                      }
-                    >
-                      <ProductCardSkeleton />
-                    </div>
+                    <ProductCardSkeleton />
                   </div>
-                ))
+                </div>
+              ))
               : products.map((product, index) => (
+                <div
+                  key={product.id}
+                  style={
+                    isChristmas
+                      ? { animationDelay: `${Math.min(index, 8) * 80}ms` }
+                      : undefined
+                  }
+                  className={
+                    isChristmas
+                      ? 'product-slide xmas-slide xmas-enter'
+                      : 'product-slide w-[228px] sm:w-[255px] lg:w-[272px] shrink-0'
+                  }
+                >
                   <div
-                    key={product.id}
-                    style={
-                      isChristmas
-                        ? { animationDelay: `${Math.min(index, 8) * 80}ms` }
-                        : undefined
-                    }
                     className={
                       isChristmas
-                        ? 'product-slide xmas-slide xmas-enter'
-                        : 'product-slide w-[228px] sm:w-[255px] lg:w-[272px] shrink-0'
+                        ? 'xmas-card rounded-2xl bg-white border border-[#E6D8B5] p-2 shadow-[0_8px_24px_rgba(37,75,56,0.08)] hover:shadow-[0_18px_40px_rgba(156,48,53,0.16)] hover:border-[#C9A24B]'
+                        : ''
                     }
                   >
-                    <div
-                      className={
-                        isChristmas
-                          ? 'xmas-card rounded-2xl bg-white border border-[#E6D8B5] p-2 shadow-[0_8px_24px_rgba(37,75,56,0.08)] hover:shadow-[0_18px_40px_rgba(156,48,53,0.16)] hover:border-[#C9A24B]'
-                          : ''
-                      }
-                    >
-                      <ProductCard product={product} />
-                    </div>
+                    <ProductCard
+                      product={product}
+                      loading={index < 4 ? 'eager' : 'lazy'}
+                      fetchPriority={index < 2 ? 'high' : 'auto'}
+                    />
                   </div>
-                ))}
+                </div>
+              ))}
           </div>
 
           <button
@@ -991,15 +1093,14 @@ export function HorizontalProductCarousel({
                 className="py-2 px-0.5"
               >
                 <span
-                  className={`block h-[3px] rounded-full transition-all duration-500 ${
-                    activeIndex === index
+                  className={`block h-[3px] rounded-full transition-all duration-500 ${activeIndex === index
                       ? isChristmas
                         ? 'w-10 bg-[#9C3035] shadow-[0_0_8px_rgba(156,48,53,0.45)]'
                         : 'w-9 bg-[#5A6216]'
                       : isChristmas
                         ? 'w-5 bg-[#D9C9A3] hover:bg-[#C9A24B]'
                         : 'w-5 bg-[#E6DDCE] hover:bg-[#A7AD87]'
-                  }`}
+                    }`}
                 />
               </button>
             ))}

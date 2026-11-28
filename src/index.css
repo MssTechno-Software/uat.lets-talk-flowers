@@ -208,3 +208,17 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Homepage-only theme tokens. Existing routes and shared layout are not affected. */
+.home-theme-scope {
+  --home-page: #FAF7F2;
+  --home-surface: #FFFFFF;
+  --home-surface-soft: #F8F5EF;
+  --home-text: #1F2421;
+  --home-text-muted: #646865;
+  --home-primary: #5A6216;
+  --home-primary-hover: #484F11;
+  --home-accent: #EAE0B5;
+  --home-border: #EAE4D8;
+}

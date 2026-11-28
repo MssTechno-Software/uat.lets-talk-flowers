@@ -1,26 +1,50 @@
-import React, { useState } from 'react';
+
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Heart, Plus, Clock } from 'lucide-react';
+import { Eye, Heart, Plus } from 'lucide-react';
+
 import { formatCad } from '../../data/catalog';
 import { useStore } from '../../context/StoreContext';
 import { SafeImage } from '../common/SafeImage';
 
-export function ProductCard({ product }) {
-  const { addToCart, toggleWishlist, isWishlisted, setQuickViewProduct, pushToast } = useStore();
+export function ProductCard({
+  product,
+  loading = 'lazy',
+  fetchPriority = 'auto',
+}) {
+  const {
+    addToCart,
+    toggleWishlist,
+    isWishlisted,
+    setQuickViewProduct,
+    pushToast,
+  } = useStore();
+
   const [heartBurst, setHeartBurst] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(!product?.image);
 
   const saved = isWishlisted(product.id);
+
+  // Reset image state whenever the product image changes.
+  useEffect(() => {
+    setImageLoaded(!product?.image);
+  }, [product?.image]);
 
   const handleToggleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation();
+
     const added = toggleWishlist(product.id, e.currentTarget);
+
     if (added) {
       setHeartBurst(true);
       window.setTimeout(() => setHeartBurst(false), 550);
     }
+
     pushToast(
-      added ? `${product.name} saved to your Wishlist` : `${product.name} removed from Wishlist`,
+      added
+        ? `${product.name} saved to your Wishlist`
+        : `${product.name} removed from your Wishlist`,
       'wishlist'
     );
   };
@@ -28,8 +52,10 @@ export function ProductCard({ product }) {
   const handleQuickAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
+
     const defaultSize = product.availableSizes?.[0];
     const defaultColour = product.availableColours?.[0];
+
     addToCart(
       {
         productId: product.id,
@@ -45,100 +71,133 @@ export function ProductCard({ product }) {
       },
       e.currentTarget
     );
+
     pushToast(`${product.name} added to your shopping bag`);
   };
 
   const handleQuickView = (e) => {
     e.preventDefault();
     e.stopPropagation();
+
     setQuickViewProduct(product);
   };
 
   return (
-    <article className="group flex flex-col animate-fade-up">
-      {/* Clean Rounded Photo Container */}
-      <div className="relative rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#EAE4D8] group-hover:border-[#B9BFA0] group-hover:shadow-[0_12px_28px_rgba(75,82,16,0.10)] transition-all duration-300">
-        <Link to={`/product/${product.slug}`} className="block">
-          <SafeImage
-            src={product.image}
-            alt={product.name}
-            wrapperClassName="aspect-[4/4.3] w-full"
-            className="group-hover:scale-105 transition-transform duration-500 ease-out"
-          />
-        </Link>
+    <article className="relative group flex flex-col">
 
-        {/* Top-Right Myntra-Style Animated Wishlist Heart Button */}
-        <button
-          type="button"
-          onClick={handleToggleWishlist}
-          aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-          aria-pressed={saved}
-          className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-sm ${
-            saved
-              ? 'bg-[#FFF0F0] text-[#D62828] border border-[#F5C2C2]'
-              : 'bg-white/92 backdrop-blur-xs text-[#3C423E] hover:bg-white hover:text-[#D62828]'
-          }`}
-        >
-          {heartBurst && (
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full border-2 border-[#D62828] animate-petal-ring pointer-events-none"
+      {/* PRODUCT CARD SKELETON */}
+      {!imageLoaded && (
+        <div className="absolute inset-0 z-30 rounded-2xl overflow-hidden bg-white border border-[#EAE4D8]">
+          {/* Image skeleton */}
+          <div className="aspect-[4/4.3] w-full bg-[#F1EEE8] animate-pulse">
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-[#E5DFD3]" />
+            </div>
+          </div>
+
+          {/* Product details skeleton */}
+          <div className="p-3 sm:p-4 space-y-3">
+            <div className="h-3 w-3/4 rounded-full bg-[#EAE5DC] animate-pulse" />
+            <div className="h-3 w-1/2 rounded-full bg-[#EAE5DC] animate-pulse" />
+
+            <div className="flex items-center justify-between pt-1">
+              <div className="h-4 w-16 rounded-full bg-[#E5DFD3] animate-pulse" />
+              <div className="h-8 w-8 rounded-full bg-[#EAE5DC] animate-pulse" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ACTUAL PRODUCT CARD */}
+      <div
+        className={`flex flex-col transition-opacity duration-300 ${
+          imageLoaded ? 'opacity-100' : 'opacity-0'
+        }`}
+        aria-hidden={!imageLoaded}
+      >
+        {/* PRODUCT IMAGE */}
+        <div className="relative rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#EAE4D8] group-hover:border-[#B9BFA0] group-hover:shadow-[0_12px_28px_rgba(75,82,16,0.10)] transition-all duration-300">
+
+          <Link
+            to={`/product/${product.slug}`}
+            className="block"
+            tabIndex={imageLoaded ? 0 : -1}
+          >
+            <SafeImage
+              src={product.image}
+              alt={product.name}
+              loading={loading}
+              fetchPriority={fetchPriority}
+              wrapperClassName="aspect-[4/4.3] w-full"
+              className="group-hover:scale-105 transition-transform duration-500 ease-out"
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageLoaded(true)}
             />
-          )}
-          <Heart
-            className={`w-4 h-4 transition-transform ${
-              saved ? 'fill-[#D62828] text-[#D62828]' : ''
-            } ${heartBurst ? 'animate-heart-pop' : ''}`}
-            strokeWidth={2}
-          />
-        </button>
+          </Link>
 
-        {/* Top-Left Quick View Button */}
-        <button
-          type="button"
-          onClick={handleQuickView}
-          aria-label={`Quick view ${product.name}`}
-          className="absolute top-3 left-3 w-8 h-8 rounded-full bg-white/92 backdrop-blur-xs text-[#3C423E] hover:bg-white hover:text-[#5A6216] shadow-sm flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-all cursor-pointer"
-        >
-          <Eye className="w-4 h-4" strokeWidth={1.8} />
-        </button>
+          {/* WISHLIST BUTTON */}
+          <button
+            type="button"
+            onClick={handleToggleWishlist}
+            aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+            className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border transition-all duration-300 ${
+              saved
+                ? 'bg-[#FFF0F0] border-[#F2C8C8] text-[#D84A55]'
+                : 'bg-white/90 border-white/70 text-[#555B50] hover:text-[#D84A55] hover:bg-white'
+            }`}
+          >
+            <Heart
+              className={`w-[17px] h-[17px] transition-transform duration-300 ${
+                saved ? 'fill-current scale-110' : ''
+              } ${heartBurst ? 'scale-125' : ''}`}
+            />
+          </button>
 
-        {/* Bottom-Right Floating Quick-Add '+' Button (triggers fly-to-bag animation!) */}
-        <button
-          type="button"
-          onClick={handleQuickAdd}
-          aria-label={`Add ${product.name} to bag`}
-          className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white hover:bg-[#5A6216] text-[#5A6216] hover:text-white shadow-[0_6px_16px_rgba(31,36,33,0.16)] border border-[#EAE4D8] hover:border-[#5A6216] flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" strokeWidth={2.4} />
-        </button>
-      </div>
+          {/* QUICK VIEW BUTTON */}
+          <button
+            type="button"
+            onClick={handleQuickView}
+            aria-label="Quick view product"
+            className="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md border border-white/70 text-[#555B50] hover:text-[#5A6216] hover:bg-white flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300"
+          >
+            <Eye className="w-[17px] h-[17px]" />
+          </button>
 
-      {/* Crisp Metadata Below Photo */}
-      <div className="pt-3 px-0.5 flex flex-col flex-1">
-        <Link
-          to={`/product/${product.slug}`}
-          className="text-[14.5px] font-bold text-[#1F2421] hover:text-[#5A6216] transition-colors truncate"
-          title={product.name}
-        >
-          {product.name}
-        </Link>
-
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-[15.5px] font-bold text-[#5A6216] tabular-price">
-            {formatCad(product.price)}
-          </span>
-          <span className="text-[11px] font-medium text-[#7C807B]">CAD</span>
+          {/* QUICK ADD BUTTON */}
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            aria-label="Add to shopping bag"
+            className="absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-white shadow-md text-[#5A6216] hover:bg-[#5A6216] hover:text-white flex items-center justify-center transition-all duration-300 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
         </div>
 
-        <div className="mt-1 flex items-center justify-between gap-2 text-[11.5px]">
-          <span className="font-medium text-[#646865] truncate">
-            {product.deliveryLabel || 'Same-Day GTA'}
-          </span>
-          <span className="inline-flex items-center gap-1 text-[#7C807B] shrink-0">
-            <Clock className="w-3 h-3 text-[#8A9434]" />
-            <span>Toronto</span>
-          </span>
+        {/* PRODUCT INFORMATION */}
+        <div className="pt-3 px-0.5 flex flex-col flex-1">
+
+          <Link
+            to={`/product/${product.slug}`}
+            className="block"
+            tabIndex={imageLoaded ? 0 : -1}
+          >
+            <h3 className="text-sm font-semibold text-[#1F2421] leading-snug line-clamp-2 group-hover:text-[#5A6216] transition-colors">
+              {product.name}
+            </h3>
+          </Link>
+
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <p className="text-sm font-bold text-[#1F2421]">
+              {formatCad(product.price)}
+            </p>
+
+            {product.availableSizes?.length > 0 && (
+              <span className="text-[10px] text-[#777B72]">
+                {product.availableSizes.length} sizes
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </article>

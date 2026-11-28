@@ -66,12 +66,35 @@ export async function fetchCatalogProducts({
     list = list.filter((p) => p.price <= maxPrice);
   }
 
-  if (sortBy === 'price-asc') {
+   // Christmas custom product order
+  if (mode === 'seasonal' && slug === 'christmas') {
+    const christmasOrder = [
+      'ltf-divine',
+      'ltf-warm-wishes',
+      'ltf-amaryllis-fantasy',
+      'ltf-santa-baby',
+      'ltf-yuletide',
+      'ltf-seasons-cheer',
+      'ltf-holly',
+      'ltf-bery-bery',
+    ];
+    list.sort((a, b) => {
+      const indexA = christmasOrder.indexOf(a.id);
+      const indexB = christmasOrder.indexOf(b.id);
+
+      return (
+        (indexA === -1 ? 999 : indexA) -
+        (indexB === -1 ? 999 : indexB)
+      );
+    });
+  } else if (sortBy === 'price-asc') {
     list.sort((a, b) => a.price - b.price);
   } else if (sortBy === 'price-desc') {
     list.sort((a, b) => b.price - a.price);
   } else if (sortBy === 'bestselling') {
-    list.sort((a, b) => Number(b.isBestSeller) - Number(a.isBestSeller));
+    list.sort(
+      (a, b) => Number(b.isBestSeller) - Number(a.isBestSeller)
+    );
   }
 
   return {

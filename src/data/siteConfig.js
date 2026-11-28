@@ -1,3 +1,4 @@
+
 export const BUSINESS_INFO = {
   brandName: "Let's Talk Flowers",
   website: 'https://letstalkflowers.ca',
@@ -19,7 +20,12 @@ export const BUSINESS_INFO = {
   ],
 };
 
-export const HERO_SLIDES = [
+// =====================================================
+// ORIGINAL HERO SLIDES
+// Keep the original configuration as a backup.
+// =====================================================
+
+export const ORIGINAL_HERO_SLIDES = [
   {
     id: 'christmas',
     eyebrow: 'CHRISTMAS HOLIDAYS · PRE-ORDER NOW',
@@ -28,7 +34,8 @@ export const HERO_SLIDES = [
       'Handcrafted Canadian evergreen centerpieces, ruby amaryllis, and festive poinsettia arrangements delivered fresh across Toronto & the GTA.',
     cta: 'Shop Christmas Holidays',
     to: '/seasonal/christmas',
-    footerNote: 'Holly ($75) · Yuletide ($85) · Warm Wishes ($60) · Santa Baby ($80)',
+    footerNote:
+      'Holly ($75) · Yuletide ($85) · Warm Wishes ($60) · Santa Baby ($80)',
   },
   {
     id: 'summer',
@@ -38,7 +45,8 @@ export const HERO_SLIDES = [
       'Discover our most-loved Toronto bouquets — Girl Pinks, Blossom, Bloom Theory, and Subliminal luxury roses wrapped fresh on Danforth Ave.',
     cta: 'Shop Summer Collection',
     to: '/seasonal/summer',
-    footerNote: 'Same-Day Toronto & GTA Delivery · Starting at $50 CAD',
+    footerNote:
+      'Same-Day Toronto & GTA Delivery · Starting at $50 CAD',
   },
   {
     id: 'birthday',
@@ -48,7 +56,8 @@ export const HERO_SLIDES = [
       'Bright pastel roses, ruffled peonies, and fragrant lilies crafted to celebrate every milestone with effortless floral elegance.',
     cta: 'Shop Birthday Flowers',
     to: '/occasions/birthday',
-    footerNote: 'Hand-Tied Daily at 803 Danforth Ave · Free Handwritten Card',
+    footerNote:
+      'Hand-Tied Daily at 803 Danforth Ave · Free Handwritten Card',
   },
   {
     id: 'weddings',
@@ -58,6 +67,83 @@ export const HERO_SLIDES = [
       'Bespoke bridal bouquets, ceremony arches, Hindu Mandaps, and Muslim Nikah floral installations tailored to your celebration.',
     cta: 'Explore Weddings',
     to: '/weddings',
-    footerNote: 'Complimentary Consultations · Call +1 (437) 247-2958',
+    footerNote:
+      'Complimentary Consultations · Call +1 (437) 247-2958',
   },
 ];
+
+// =====================================================
+// NEW SEASONAL HERO SLIDES
+// 3 Christmas + 2 New Year
+// =====================================================
+
+export const SEASONAL_HERO_SLIDES = [
+  {
+    id: 'christmas',
+    image: 'heroChristmasFlorals',
+    eyebrow: 'CHRISTMAS HOLIDAYS · PRE-ORDER NOW',
+    heading: 'Christmas Holidays, In Bloom',
+    description:
+      'Handcrafted Canadian evergreen centerpieces, ruby amaryllis, and festive poinsettia arrangements delivered fresh across Toronto & the GTA.',
+    cta: 'Shop Christmas Holidays',
+    to: '/seasonal/christmas',
+    footerNote:
+      'Holly ($75) · Yuletide ($85) · Warm Wishes ($60) · Santa Baby ($80)',
+  },
+ {
+  id: 'christmas-celebration',
+  image: 'heroChristmasHandheld',
+  eyebrow: 'CELEBRATE THE MAGIC OF CHRISTMAS',
+  heading: 'Festive Blooms & Beautiful Moments',
+  description:
+    'Bring home the magic of Christmas with elegant festive bouquets, seasonal flowers and handcrafted floral arrangements.',
+  cta: 'Explore Christmas Flowers',
+  to: '/seasonal/christmas',
+  footerNote:
+    'Beautifully Handcrafted · Fresh Seasonal Florals',
+},
+  {
+    id: 'christmas-gifting',
+    image: 'heroChristmasGiftSanta',
+    eyebrow: 'CHRISTMAS FLOWER GIFTS',
+    heading: 'Make Christmas Bloom With Love',
+    description:
+      'Share the joy of the season with thoughtful floral gifts, festive centerpieces and beautiful Christmas arrangements.',
+    cta: 'Shop Christmas Gifts',
+    to: '/seasonal/christmas',
+    footerNote:
+      'Thoughtful Gifts · Beautiful Festive Arrangements',
+  },
+  {
+    id: 'new-year',
+   image: "heroNewYearBouquet",
+    eyebrow: 'WELCOME THE NEW YEAR',
+    heading: 'A Beautiful New Beginning',
+    description:
+      'Celebrate fresh beginnings with elegant flowers and beautiful floral arrangements for the year ahead.',
+    cta: 'Explore New Year Flowers',
+    to: '/seasonal/new-year',
+    footerNote:
+      'Fresh Beginnings · Elegant Floral Collections',
+  },
+  {
+    id: 'new-year-celebration',
+    image: 'heroNewYearCleanBanner',
+    eyebrow: 'NEW YEAR FLORAL CELEBRATIONS',
+    heading: 'Let Every New Beginning Bloom',
+    description:
+      'Welcome the year ahead with timeless flowers, thoughtful floral gifts and a touch of celebration.',
+    cta: 'Shop New Year Collection',
+    to: '/seasonal/new-year',
+    footerNote:
+      'Celebrate New Beginnings · Toronto & GTA Delivery',
+  },
+];
+
+// =====================================================
+// LEGACY ALIAS
+// HeroCarousel now chooses slides through HomeThemeProvider and
+// src/theme/themeConfig.js, so there is no second feature switch here.
+// =====================================================
+
+export const HERO_SLIDES = SEASONAL_HERO_SLIDES;
