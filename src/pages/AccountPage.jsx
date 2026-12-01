@@ -1,113 +1,208 @@
-import React, { useState } from 'react';
-import { CheckCircle2, User } from 'lucide-react';
-import { SeoHead } from '../components/common/SeoHead';
-import { Breadcrumbs } from '../components/common/StateFeedback';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Heart, LogOut, Package, ShoppingBag, User } from 'lucide-react';
+import { getCustomerOrders } from '../api/bigcommerce.js';
+import { PageTitle } from '../components/Common.jsx';
+import { SkeletonBox } from '../components/common/SkeletonLoader.jsx';
+import { Breadcrumbs, ErrorState } from '../components/common/StateFeedback.jsx';
+import { useStore } from '../store/StoreContext.jsx';
+import { formatPrice, isEmail } from '../utils/format.js';
+import { useAsync } from '../utils/useAsync.js';
 
-export function AccountPage() {
-  const [tab, setTab] = useState('login');
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [submitted, setSubmitted] = useState('');
+// Original account card design, backed by real BigCommerce customer sign-in / registration.
+// `onSignedIn` runs after a successful sign-in / registration (used to return to checkout).
+function SignInForm({ onSignedIn }) {
+  const { login, register, notify } = useStore();
+  const [mode, setMode] = useState('login');
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
-  const handleSubmit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setSubmitted(
-      tab === 'login'
-        ? `Welcome back! Signed in as ${email}.`
-        : `Account created for ${name || email}. Welcome to Let's Talk Flowers!`
-    );
+    if (mode === 'register' && (!form.firstName.trim() || !form.lastName.trim())) return setError('Please enter your first and last name.');
+    if (!isEmail(form.email)) return setError('Please enter a valid email address.');
+    if (!form.password) return setError('Please enter your password.');
+    if (mode === 'register' && form.password.length < 7) return setError('Password must be at least 7 characters and include letters and numbers.');
+    setError('');
+    setBusy(true);
+    try {
+      const customer =
+        mode === 'register'
+          ? await register({ ...form, firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email.trim() })
+          : await login(form.email.trim(), form.password);
+      if (!customer) throw new Error('Email or password is incorrect.');
+      notify(`Welcome, ${customer.firstName}!`);
+      onSignedIn?.();
+    } catch (err) {
+      setError(/invalid|incorrect|credentials/i.test(err.message) ? 'Email or password is incorrect.' : err.message);
+    } finally {
+      setBusy(false);
+    }
+    return undefined;
+  };
+
+  const switchTo = (m) => {
+    setMode(m);
+    setError('');
   };
 
   return (
-    <div className="max-w-[540px] mx-auto px-4 sm:px-6 py-10 sm:py-14 animate-fade-up">
-      <SeoHead title="Account" description="Manage your Let's Talk Flowers orders and delivery addresses." />
+    <>
+      <div className="acc-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={mode === 'login'} onClick={() => switchTo('login')} className={mode === 'login' ? 'is-active' : ''}>
+          Sign In
+        </button>
+        <button type="button" role="tab" aria-selected={mode === 'register'} onClick={() => switchTo('register')} className={mode === 'register' ? 'is-active' : ''}>
+          Create Account
+        </button>
+      </div>
+
+      <form onSubmit={submit} noValidate className="acc-form">
+        {mode === 'register' && (
+          <div className="acc-grid">
+            <div>
+              <label className="qf-label" htmlFor="acc-first">First Name</label>
+              <input id="acc-first" name="firstName" value={form.firstName} onChange={onChange} autoComplete="given-name" className="acc-input" />
+            </div>
+            <div>
+              <label className="qf-label" htmlFor="acc-last">Last Name</label>
+              <input id="acc-last" name="lastName" value={form.lastName} onChange={onChange} autoComplete="family-name" className="acc-input" />
+            </div>
+          </div>
+        )}
+        <div>
+          <label className="qf-label" htmlFor="acc-email">Email Address</label>
+          <input id="acc-email" name="email" type="email" value={form.email} onChange={onChange} placeholder="you@example.com" autoComplete="email" className="acc-input" />
+        </div>
+        <div>
+          <label className="qf-label" htmlFor="acc-pass">Password</label>
+          <input
+            id="acc-pass"
+            name="password"
+            type="password"
+            value={form.password}
+            onChange={onChange}
+            placeholder="••••••••"
+            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+            className="acc-input"
+          />
+        </div>
+        {error && (
+          <p className="qf-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={busy} className="acc-submit">
+          {busy ? 'Please wait…' : mode === 'login' ? 'Sign In' : 'Create Account'}
+        </button>
+      </form>
+    </>
+  );
+}
+
+function OrderHistory() {
+  const orders = useAsync(() => getCustomerOrders(20), []);
+  return (
+    <section className="acc-orders">
+      <h2 className="acc-h2">
+        <Package size={18} className="is-olive" /> Order History
+      </h2>
+      {orders.loading && !orders.data ? (
+        <div className="acc-orders-skel">
+          <SkeletonBox className="sk-h10 sk-r12" style={{ width: '100%' }} />
+          <SkeletonBox className="sk-h10 sk-r12" style={{ width: '100%' }} />
+        </div>
+      ) : orders.error ? (
+        <ErrorState onRetry={orders.retry} />
+      ) : orders.data.length === 0 ? (
+        <p className="acc-muted">No orders yet.</p>
+      ) : (
+        <div className="acc-table-wrap">
+          <table className="acc-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Status</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.data.map((o) => (
+                <tr key={o.entityId}>
+                  <td>#{o.entityId}</td>
+                  <td>{new Date(o.orderedAt.utc).toLocaleDateString('en-CA')}</td>
+                  <td>{o.totalProductQuantity}</td>
+                  <td>{o.status.label}</td>
+                  <td className="tabular-price">{formatPrice(o.totalIncTax.value)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function AccountPage() {
+  const { customer, logout, wishlist } = useStore();
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Sent here from "Proceed to Secure Checkout" (CartPage): go back and continue after signing in.
+  const returnTo = location.state?.returnTo === '/cart' ? '/cart' : null;
+  const returnToCheckout = returnTo
+    ? () => navigate(returnTo, { replace: true, state: { resumeCheckout: true, delivery: location.state.delivery } })
+    : undefined;
+
+  return (
+    <div className={`ltf acc-wrap${customer ? ' is-wide' : ''} animate-fade-up`}>
+      <PageTitle title="Account" />
       <Breadcrumbs items={[{ label: 'Account' }]} />
 
-      <div className="bg-white border border-[#EAE4D8] rounded-3xl p-7 sm:p-9 shadow-[0_12px_32px_rgba(90,98,22,0.06)] space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-[#F3F4EC] text-[#5A6216] flex items-center justify-center">
-            <User className="w-5 h-5" />
+      <div className="acc-card">
+        <div className="acc-head">
+          <div className="acc-head-icon">
+            <User size={20} />
           </div>
           <div>
-            <h1 className="font-heading text-2xl font-bold text-[#1F2421]">My Floral Account</h1>
-            <p className="text-xs text-[#646865]">Save GTA addresses &amp; track your floral orders</p>
+            <h1 className="acc-h1">{customer ? `Hello, ${customer.firstName}` : 'My Floral Account'}</h1>
+            <p className="acc-head-sub">
+              {customer
+                ? customer.email
+                : returnTo
+                  ? 'Please sign in or create an account to continue to secure checkout'
+                  : 'Save GTA addresses & track your floral orders'}
+            </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-[#FAF7F2] border border-[#EAE4D8]">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('login');
-              setSubmitted('');
-            }}
-            className={`py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-              tab === 'login' ? 'bg-[#5A6216] text-white' : 'text-[#646865]'
-            }`}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('register');
-              setSubmitted('');
-            }}
-            className={`py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-              tab === 'register' ? 'bg-[#5A6216] text-white' : 'text-[#646865]'
-            }`}
-          >
-            Create Account
-          </button>
-        </div>
-
-        {submitted ? (
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#EAE4D8] flex items-center gap-2.5 text-sm font-semibold text-[#5A6216]">
-            <CheckCircle2 className="w-5 h-5 shrink-0" />
-            <span>{submitted}</span>
-          </div>
+        {!customer ? (
+          <SignInForm onSignedIn={returnToCheckout} />
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {tab === 'register' && (
-              <div>
-                <label className="block text-xs font-bold text-[#1F2421] mb-1.5">Full Name</label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your full name"
-                  className="w-full h-11 px-4 rounded-xl border border-[#DCD8CF] focus:border-[#5A6216] text-sm"
-                />
-              </div>
-            )}
-            <div>
-              <label className="block text-xs font-bold text-[#1F2421] mb-1.5">Email Address</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full h-11 px-4 rounded-xl border border-[#DCD8CF] focus:border-[#5A6216] text-sm"
-              />
+          <>
+            <div className="acc-links">
+              <Link to="/wishlist" className="acc-link">
+                <Heart size={18} className="is-olive" />
+                <strong>Wishlist</strong>
+                <span>{wishlist.length} saved</span>
+              </Link>
+              <Link to="/cart" className="acc-link">
+                <ShoppingBag size={18} className="is-olive" />
+                <strong>Shopping Bag</strong>
+                <span>Review &amp; checkout</span>
+              </Link>
+              <button type="button" onClick={logout} className="acc-link">
+                <LogOut size={18} className="is-olive" />
+                <strong>Sign Out</strong>
+                <span>See you soon</span>
+              </button>
             </div>
-            <div>
-              <label className="block text-xs font-bold text-[#1F2421] mb-1.5">Password</label>
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                className="w-full h-11 px-4 rounded-xl border border-[#DCD8CF] focus:border-[#5A6216] text-sm"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full h-12 rounded-full bg-[#5A6216] hover:bg-[#484F11] text-white text-sm font-semibold transition-colors cursor-pointer"
-            >
-              {tab === 'login' ? 'Sign In' : 'Create Account'}
-            </button>
-          </form>
+            <OrderHistory />
+          </>
         )}
       </div>
     </div>

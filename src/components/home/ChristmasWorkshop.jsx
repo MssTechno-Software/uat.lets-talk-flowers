@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Snowflake } from 'lucide-react';
-import { fetchHomepageData } from '../../services/storefrontService';
-import { ProductCard } from '../shop/ProductCard';
-import { ProductGridSkeleton } from '../common/SkeletonLoader';
-import { ErrorState } from '../common/StateFeedback';
-import logo from '../../assets/images/lets-talk-flowers-logo.png';
+import { getChristmasCollection } from '../../api/catalog.js';
+import { ProductCard } from '../shop/ProductCard.jsx';
+import { ProductGridSkeleton } from '../common/SkeletonLoader.jsx';
+import { ErrorState } from '../common/StateFeedback.jsx';
+import { MEDIA } from '../../data/media.js';
+
+const logo = MEDIA.logo.src;
 
 // =====================================================
 // SANTA'S FLOWER WORKSHOP  (v3 - branded + more realistic)
@@ -30,19 +32,12 @@ import logo from '../../assets/images/lets-talk-flowers-logo.png';
 const DEFAULT_LOGO = logo;
 const DEFAULT_BRAND = "Let's Talk Flowers";
 
-// Only these products are shown, in this order. Matching is by product name
-// (case / punctuation insensitive). A name missing from the product data is
-// skipped - nothing is invented.
-const WORKSHOP_PRODUCT_NAMES = [
-  'DIVINE',
-  'HOLLY',
-  'SANTA BABY',
-  'AMARYLLIS FANTASY',
-];
+// The workshop displays only the first 4 products from the live BigCommerce product feed.
+// The full Christmas collection is available from the Shop All Christmas link below.
+const WORKSHOP_PRODUCT_COUNT = 4;
 
 const STEPS = ['Pick', 'Wrap', 'Gift'];
 
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const rnd = (n) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -778,7 +773,7 @@ function WorkshopScene({ logoSrc, brandName, logoOk, onLogoError }) {
       preserveAspectRatio="xMidYMid slice"
       role="img"
       aria-label={`Santa walks into the ${brandName} flower workshop, lifts a bouquet from the table and ties it with a Christmas ribbon`}
-      className="absolute inset-0 w-full h-full"
+      className="xw-scene-svg"
     >
       <defs>
         <linearGradient id="xwWall" x1="0" y1="0" x2="0" y2="1">
@@ -1202,7 +1197,7 @@ function Branch({ className = '', style }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 300 130"
-      className={`absolute pointer-events-none ${className}`}
+      className={`xw-branch ${className}`}
       style={{ filter: 'drop-shadow(0 1px 1.5px rgba(70,90,120,0.35))', ...style }}
     >
       {BRANCH.back.map((n, i) => (
@@ -1231,14 +1226,14 @@ function Branch({ className = '', style }) {
 
 function HangingBaubles() {
   return (
-    <div aria-hidden="true" className="absolute top-0 left-0 right-0 z-[1] pointer-events-none hidden sm:block">
+    <div aria-hidden="true" className="xw-hangers">
       {HANGERS.map((h, i) => {
         const [c1, c2, c3] = HANGER_COLORS[h.c];
         const w = h.r * 2 + 6;
         const cx = w / 2;
         const cy = h.len + h.r + 5;
         return (
-          <div key={i} className="xw-hang absolute top-0" style={{ left: h.left, animationDelay: h.d }}>
+          <div key={i} className="xw-hang xw-hang-pos" style={{ left: h.left, animationDelay: h.d }}>
             <svg width={w} height={cy + h.r + 4} viewBox={`0 0 ${w} ${cy + h.r + 4}`}>
               <defs>
                 <radialGradient id={`xwh${i}`} cx="35%" cy="30%" r="75%">
@@ -1281,10 +1276,13 @@ export function ChristmasWorkshop({
   const load = useCallback(async () => {
     setStatus('loading');
     try {
-      const res = await fetchHomepageData();
-      setFetched([...(res?.christmasProducts || []), ...(res?.allProducts || [])]);
+      // Products of the store's real Christmas category (best sellers first); none if it has none.
+      // The section shows only the first four; the collection page shows all eight.
+      const { products } = await getChristmasCollection();
+      setFetched(products.slice(0, 8));
       setStatus('ready');
-    } catch {
+    } catch (error) {
+      console.error('Unable to load workshop products:', error);
       setStatus('error');
     }
   }, []);
@@ -1308,33 +1306,14 @@ export function ChristmasWorkshop({
 
   const source = productsProp || fetched || [];
 
-  const workshopProducts = useMemo(() => {
-    const byName = new Map();
-    source.forEach((p) => {
-      const key = norm(p?.name || p?.title);
-      if (key && !byName.has(key)) byName.set(key, p);
-    });
-    return WORKSHOP_PRODUCT_NAMES.map((n) => byName.get(norm(n))).filter(Boolean);
-  }, [source]);
-
-  useEffect(() => {
-    if (status !== 'ready' || !import.meta.env?.DEV) return;
-    const found = new Set(workshopProducts.map((p) => norm(p?.name || p?.title)));
-    const missing = WORKSHOP_PRODUCT_NAMES.filter((n) => !found.has(norm(n)));
-    if (missing.length) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        '[ChristmasWorkshop] not found in product data:', missing.join(', '),
-        '| available names:', source.map((p) => p?.name || p?.title).filter(Boolean).join(', ')
-      );
-    }
-  }, [status, workshopProducts, source]);
+  const workshopProducts = useMemo(() => source.slice(0, WORKSHOP_PRODUCT_COUNT), [source]);
+  const shopAllTo = '/christmas-holidays';
 
   return (
     <section
       ref={rootRef}
       aria-labelledby="xw-title"
-      className="relative isolate overflow-hidden pt-20 sm:pt-28 pb-16 sm:pb-24"
+      className="ltf xw-section"
       style={{
         '--xw-state': inView ? 'running' : 'paused',
         background: `
@@ -1347,7 +1326,7 @@ export function ChristmasWorkshop({
       <style>{CSS}</style>
 
       {/* snowfall over the whole section (behind content) */}
-      <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      <div aria-hidden="true" className="xw-snowlayer">
         {FLAKES.map((s) => (
           <span
             key={s.id}
@@ -1367,36 +1346,36 @@ export function ChristmasWorkshop({
       </div>
 
       {/* frosted pine corners + hanging baubles */}
-      <Branch className="top-0 left-0 z-[1] w-[130px] sm:w-[200px] lg:w-[270px]" />
-      <Branch className="top-0 right-0 z-[1] w-[130px] sm:w-[200px] lg:w-[270px]" style={{ transform: 'scaleX(-1)' }} />
+      <Branch className="xw-branch-left" />
+      <Branch className="xw-branch-right" style={{ transform: 'scaleX(-1)' }} />
       <HangingBaubles />
 
-      <div className="relative z-[2] max-w-[1400px] mx-auto px-4 sm:px-6">
+      <div className="xw-container">
         {/* heading */}
-        <header className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+        <header className="xw-header">
           {logoOk && (
             <img
               src={logoSrc}
               alt={brandName}
               onError={onLogoError}
-              className="mx-auto mb-3 h-12 sm:h-16 w-auto object-contain drop-shadow-[0_2px_6px_rgba(90,60,25,0.18)]"
+              className="xw-header-logo"
               loading="lazy"
             />
           )}
-          <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#A91F29]">
-            <span className="h-px w-8 bg-[#C9A24D]" />
+          <p className="xw-kicker">
+            <span className="xw-kicker-line" />
             <span>Christmas at {brandName.replace(/'/g, '\u2019')}</span>
-            <span className="h-px w-8 bg-[#C9A24D]" />
+            <span className="xw-kicker-line" />
           </p>
-          <h2 id="xw-title" className="font-script mt-2 text-4xl sm:text-6xl text-[#2F4A24] leading-tight">
+          <h2 id="xw-title" className="xw-title">
             Santa&rsquo;s Flower Workshop
           </h2>
-          <div className="mt-3 flex items-center justify-center gap-3" aria-hidden="true">
-            <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#C9A24D]" />
-            <Snowflake className="w-4 h-4 text-[#C9A24D]" />
-            <span className="h-px w-16 bg-gradient-to-l from-transparent to-[#C9A24D]" />
+          <div className="xw-divider" aria-hidden="true">
+            <span className="xw-divider-line is-left" />
+            <Snowflake size={16} color="#C9A24D" />
+            <span className="xw-divider-line is-right" />
           </div>
-          <p className="mt-4 text-sm sm:text-base text-[#525654] leading-relaxed">
+          <p className="xw-intro">
             Follow Santa as he lifts a fresh bouquet from the workshop table, wraps it in paper and ties
             a Christmas ribbon &mdash; then choose your own from the collection below.
           </p>
@@ -1404,25 +1383,25 @@ export function ChristmasWorkshop({
 
         {/* scene */}
         <div
-          className="rounded-[28px] p-[5px] shadow-[0_30px_60px_rgba(90,60,25,0.18)]"
+          className="xw-frame"
           style={{ background: 'linear-gradient(135deg, #F3E3B3 0%, #C9A24D 45%, #F3E3B3 100%)' }}
         >
-          <div className="relative rounded-[23px] overflow-hidden bg-[#FBF6EC] aspect-[4/3] md:aspect-[2/1] lg:aspect-[1000/460]">
+          <div className="xw-scene">
             <WorkshopScene logoSrc={logoSrc} brandName={brandName} logoOk={logoOk} onLogoError={onLogoError} />
 
-            <div className="absolute left-1/2 -translate-x-1/2 bottom-3 sm:bottom-5 z-10 w-[min(92%,440px)]">
-              <div className="rounded-full bg-white/75 backdrop-blur-md border border-white/70 shadow-[0_8px_24px_rgba(60,40,20,0.15)] px-3 py-2">
-                <ol className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
+            <div className="xw-steps-wrap">
+              <div className="xw-steps">
+                <ol className="xw-steps-list">
                   {STEPS.map((label, i) => (
-                    <li key={label} className={`xw-a xw-chip xw-chip${i + 1} inline-flex items-center gap-1.5 rounded-full px-2.5 py-1`}>
+                    <li key={label} className={`xw-a xw-chip xw-chip${i + 1} xw-chip-box`}>
                       <span>{i + 1}</span>
                       <span>{label}</span>
                     </li>
                   ))}
                 </ol>
-                <div className="mt-2 h-[3px] rounded-full bg-[#E8DCC4] overflow-hidden">
+                <div className="xw-progress">
                   <div
-                    className="xw-a xw-prog h-full origin-left bg-gradient-to-r from-[#5A6216] via-[#C9A24D] to-[#B3202A]"
+                    className="xw-a xw-prog xw-progress-bar"
                     style={{ transform: 'scaleX(0)' }}
                   />
                 </div>
@@ -1432,24 +1411,24 @@ export function ChristmasWorkshop({
         </div>
 
         {/* products */}
-        <div className="mt-12 sm:mt-14">
-          <div className="flex items-end justify-between gap-4 mb-6">
+        <div className="xw-products">
+          <div className="xw-products-head">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5A6216] mb-0.5">
+              <p className="xw-products-kicker">
                 From the workshop table
               </p>
-              <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#1F2421]">Christmas Bouquets</h3>
+              <h3 className="xw-products-title">Christmas Bouquets</h3>
             </div>
             <Link
-              to="/seasonal/christmas"
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#5A6216] hover:text-[#A91F29] whitespace-nowrap transition-colors"
+              to={shopAllTo}
+              className="xw-products-link"
             >
               <span>Shop All Christmas</span>
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight size={16} />
             </Link>
           </div>
 
-          {status === 'loading' && <ProductGridSkeleton count={8} />}
+          {status === 'loading' && <ProductGridSkeleton count={4} />}
 
           {status === 'error' && <ErrorState onRetry={load} />}
 
@@ -1464,13 +1443,14 @@ export function ChristmasWorkshop({
           )}
 
           {status === 'ready' && workshopProducts.length === 0 && (
-            <div className="text-center">
+            <div className="xw-center">
+              <p className="xw-empty-note">Products aren’t available online right now.</p>
               <Link
-                to="/seasonal/christmas"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#5A6216] hover:bg-[#484F11] text-white text-sm font-semibold rounded-full transition-colors"
+                to="/shop-all"
+                className="xw-browse-btn"
               >
-                <span>Browse Christmas Flowers</span>
-                <ChevronRight className="w-4 h-4" />
+                <span>Browse All Flowers</span>
+                <ChevronRight size={16} />
               </Link>
             </div>
           )}
@@ -1482,7 +1462,7 @@ export function ChristmasWorkshop({
         aria-hidden="true"
         viewBox="0 0 1440 60"
         preserveAspectRatio="none"
-        className="absolute bottom-0 left-0 w-full h-[34px] sm:h-[50px] z-[1] pointer-events-none"
+        className="xw-drift"
       >
         <path
           d="M0 60 V30 C120 10 220 38 360 24 C500 10 600 40 760 26 C900 12 1020 38 1160 22 C1280 10 1370 28 1440 20 V60 Z"

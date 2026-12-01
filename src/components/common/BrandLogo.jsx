@@ -1,21 +1,19 @@
-import React from 'react';
-import logo from '../../assets/images/lets-talk-flowers-logo.png';
+import { MEDIA } from '../../data/media.js';
 
 export function BrandLogo({ compact = false }) {
   return (
-    <span className="inline-flex shrink-0 items-center">
-      <img
-        src={logo}
-        alt="Let's Talk Flowers"
-        draggable="false"
-        className={`
-          block shrink-0 object-contain object-left
-          ${compact
-            ? 'h-[54px] w-[150px]'
-            : 'h-[68px] w-[205px] sm:h-[76px] sm:w-[225px] lg:h-[82px] lg:w-[245px]'
-          }
-        `}
-      />
+    <span className="ltf-logo">
+      <picture>
+        <source srcSet={MEDIA.logo.webp} type="image/webp" />
+        <img
+          src={MEDIA.logo.src}
+          alt="Let's Talk Flowers"
+          draggable="false"
+          width="2172"
+          height="724"
+          className={`ltf-logo-img${compact ? ' is-compact' : ''}`}
+        />
+      </picture>
     </span>
   );
 }

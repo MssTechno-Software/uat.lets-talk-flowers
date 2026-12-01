@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -8,8 +8,8 @@ import {
   TreePine,
   Star,
 } from 'lucide-react';
-import { ProductCard } from './ProductCard';
-import { ProductCardSkeleton } from '../common/SkeletonLoader';
+import { ProductCard } from './ProductCard.jsx';
+import { ProductCardSkeleton } from '../common/SkeletonLoader.jsx';
 
 const BULB_COLORS = ['#E5484D', '#F5C451', '#3FA66B', '#FFE9B0'];
 const BULB_COUNT = 25; // 5 swags x 5 bulbs
@@ -276,7 +276,7 @@ function SnowCanvas({ paused }) {
     };
   }, [paused]);
 
-  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="hpc-snowcanvas" aria-hidden="true" />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -389,7 +389,7 @@ function Reindeer({ x, y, s = 1, dark = false, lead = false, delay = 0 }) {
 
 function SantaSleigh() {
   return (
-    <svg viewBox="0 0 450 160" className="w-[260px] sm:w-[340px] h-auto" aria-hidden="true">
+    <svg viewBox="0 0 450 160" className="hpc-santa-img" aria-hidden="true">
       <defs>
         <linearGradient id="xm-fur" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#B98258" />
@@ -524,10 +524,11 @@ export function HorizontalProductCarousel({
   viewAllTo,
   products = [],
   isLoading = false,
-  bgClass = 'bg-white',
+  bgClass = 'hpc-bg-white',
   theme = 'default',
   santaSrc, // optional: transparent PNG/WebP of a realistic Santa sleigh
   respectReducedMotion = false, // set true to follow the OS "reduce motion" setting
+  emptyContent = null, // shown instead of the track when there are no products (section stays visible)
 }) {
   const scrollRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -606,7 +607,8 @@ export function HorizontalProductCarousel({
     };
   }, [products.length]);
 
-  if (!isLoading && !products.length) return null;
+  const isEmpty = !isLoading && !products.length;
+  if (isEmpty && !emptyContent) return null;
 
   const scrollTrack = (direction) => {
     const element = scrollRef.current;
@@ -635,18 +637,10 @@ export function HorizontalProductCarousel({
     });
   };
 
-  const arrowBase =
-    'hidden md:flex absolute top-[42%] -translate-y-1/2 z-20 w-11 h-11 rounded-full items-center justify-center shadow-lg border opacity-0 group-hover/track:opacity-100 transition-all duration-300';
-  const arrowTheme = isChristmas
-    ? 'bg-white text-[#254B38] border-[#C9A24B]/60 hover:bg-[#9C3035] hover:text-white hover:border-[#9C3035] hover:scale-110'
-    : 'bg-white text-[#1F2421] border-[#EAE4D8] hover:text-[#5A6216]';
 
   return (
     <section
-      className={`relative overflow-hidden ${isChristmas
-          ? `py-14 sm:py-16 xmas-bg ${calm ? 'xmas-calm' : ''}`
-          : `py-11 sm:py-13 ${bgClass}`
-        }`}
+      className={`ltf hpc-section ${isChristmas ? `is-xmas xmas-bg ${calm ? 'xmas-calm' : ''}` : `is-default ${bgClass}`}`}
     >
       <style>{`
         .xmas-bg {
@@ -851,24 +845,23 @@ export function HorizontalProductCarousel({
         .xmas-calm .xmas-enter { opacity: 1; }
         .xmas-calm .xmas-santa { display: none; }
       `}</style>
-
       {isChristmas && (
         <>
           {/* Background layer: glows, snow, flowers, icons */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-[#D9B45A]/15 blur-3xl" />
-            <div className="absolute -bottom-28 -right-20 w-96 h-96 rounded-full bg-[#B8383E]/10 blur-3xl" />
+          <div className="hpc-bglayer">
+            <div className="hpc-glow-a" />
+            <div className="hpc-glow-b" />
 
-            <TreePine className="xmas-float absolute -right-4 top-32 w-28 h-28 text-[#254B38]/[0.07]" />
-            <TreePine className="xmas-float-slow absolute -left-6 bottom-6 w-36 h-36 text-[#254B38]/[0.07]" />
+            <TreePine className="xmas-float hpc-tree-a" />
+            <TreePine className="xmas-float-slow hpc-tree-b" />
 
-            <Poinsettia className="xmas-flower absolute right-[3%] top-24 w-14 sm:w-20 opacity-90 drop-shadow-md" />
-            <Poinsettia className="xmas-flower-slow absolute left-[2%] bottom-10 w-16 sm:w-24 opacity-90 drop-shadow-md" />
-            <Poinsettia className="xmas-flower absolute left-[46%] bottom-2 w-10 sm:w-12 opacity-70" />
+            <Poinsettia className="xmas-flower hpc-poin-a" />
+            <Poinsettia className="xmas-flower-slow hpc-poin-b" />
+            <Poinsettia className="xmas-flower hpc-poin-c" />
 
-            <Snowflake className="xmas-spin absolute top-28 left-[9%] w-8 h-8 text-[#8FA68F]/50" />
-            <Star className="xmas-float absolute top-40 right-[18%] w-5 h-5 text-[#C9A24B]/70 fill-[#C9A24B]/40" />
-            <Star className="xmas-float-slow absolute bottom-28 right-[26%] w-4 h-4 text-[#C9A24B]/70 fill-[#C9A24B]/40" />
+            <Snowflake className="xmas-spin hpc-flake" />
+            <Star className="xmas-float hpc-star-a" />
+            <Star className="xmas-float-slow hpc-star-b" />
 
             <SnowCanvas paused={calm} />
           </div>
@@ -876,40 +869,21 @@ export function HorizontalProductCarousel({
           {/* Santa flying across */}
           <div className="xmas-santa">
             <div className="xmas-santa-inner">
-              {santaSrc ? (
-                <img src={santaSrc} alt="" className="w-[260px] sm:w-[340px] h-auto" draggable="false" />
-              ) : (
-                <SantaSleigh />
-              )}
+              {santaSrc ? <img src={santaSrc} alt="" className="hpc-santa-img" draggable="false" /> : <SantaSleigh />}
             </div>
           </div>
 
           {/* Blinking garland */}
-          <div className="absolute top-0 left-0 right-0 h-[60px] pointer-events-none z-20">
-            <svg
-              className="absolute top-0 left-0 w-full h-[40px]"
-              viewBox="0 0 100 40"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d={WIRE_PATH}
-                fill="none"
-                stroke="#55644F"
-                strokeWidth="1.6"
-                vectorEffect="non-scaling-stroke"
-              />
+          <div className="hpc-garland">
+            <svg className="hpc-garland-svg" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+              <path d={WIRE_PATH} fill="none" stroke="#55644F" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
             </svg>
 
             {bulbs.map((b) => (
               <div
                 key={b.id}
                 className="xmas-bulb-wrap"
-                style={{
-                  left: `${b.x}%`,
-                  top: `${b.y}px`,
-                  animationDelay: `${b.swayDelay}s`,
-                }}
+                style={{ left: `${b.x}%`, top: `${b.y}px`, animationDelay: `${b.swayDelay}s` }}
               >
                 <span className="xmas-bulb-cap" />
                 <span
@@ -933,174 +907,115 @@ export function HorizontalProductCarousel({
         </>
       )}
 
-      <div
-        className={
-          isChristmas
-            ? 'relative z-10 w-full'
-            : 'relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6'
-        }
-      >
+      <div className={isChristmas ? 'hpc-inner is-xmas' : 'hpc-inner'}>
         {/* Section Heading */}
-        <div
-          className={`flex flex-col gap-5 ${isChristmas
-              ? 'items-center text-center pt-16 sm:pt-20 px-4 sm:px-6 mb-0'
-              : 'sm:flex-row sm:items-end justify-between mb-8'
-            }`}
-        >
-          <div className={isChristmas ? 'w-full' : 'max-w-3xl'}>
+        <div className={isChristmas ? 'hpc-head is-xmas' : 'hpc-head'}>
+          <div className={isChristmas ? 'hpc-head-text is-xmas' : 'hpc-head-text'}>
             {isChristmas ? (
               <>
-                <div className="xmas-badge inline-flex items-center gap-2 mb-4 px-4 py-1.5 rounded-full border border-[#C9A24B]/50 bg-white/85 backdrop-blur-sm">
-                  <Sparkles className="w-3.5 h-3.5 text-[#C9A24B]" />
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#9C3035]">
-                    {badgeText || 'The Christmas Collection'}
-                  </span>
-                  <Sparkles className="w-3.5 h-3.5 text-[#C9A24B]" />
+                <div className="xmas-badge hpc-badge">
+                  <Sparkles size={14} color="#C9A24B" />
+                  <span className="hpc-badge-text">{badgeText || 'The Christmas Collection'}</span>
+                  <Sparkles size={14} color="#C9A24B" />
                 </div>
 
-                {/* New heading: Playfair + Great Vibes, Santa hat on the "C" */}
+                {/* Heading: Playfair + Great Vibes, Santa hat on the "C" */}
                 <ChristmasHeading first="Christmas" second="Best Sellers" />
 
-                <div className="flex items-center justify-center gap-3 mt-4">
-                  <span className="xmas-line h-px w-16 sm:w-24 bg-gradient-to-r from-transparent to-[#C9A24B]" />
-                  <Snowflake className="xmas-spin w-4 h-4 text-[#9C3035]" />
-                  <span className="xmas-line h-px w-16 sm:w-24 bg-gradient-to-l from-transparent to-[#C9A24B]" />
+                <div className="hpc-xdivider">
+                  <span className="xmas-line hpc-xline is-left" />
+                  <Snowflake size={16} color="#9C3035" className="xmas-spin" />
+                  <span className="xmas-line hpc-xline is-right" />
                 </div>
               </>
             ) : (
               <>
                 {badgeText && (
-                  <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8B7355] mb-2">
-                    <Sparkles className="w-3.5 h-3.5" />
+                  <span className="hpc-kicker">
+                    <Sparkles size={14} />
                     {badgeText}
                   </span>
                 )}
-
-                <h2 className="font-heading text-2xl sm:text-[28px] font-bold text-[#1F2421]">
-                  {title}
-                </h2>
-
-                {subtitle && (
-                  <p className="mt-1 text-sm text-[#646865] max-w-2xl">{subtitle}</p>
-                )}
+                <h2 className="hpc-title">{title}</h2>
+                {subtitle && <p className="hpc-subtitle">{subtitle}</p>}
               </>
             )}
           </div>
 
           {viewAllTo && !isChristmas && (
-            <Link
-              to={viewAllTo}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors text-[#5A6216] hover:text-[#484F11]"
-            >
+            <Link to={viewAllTo} className="hpc-viewall">
               {viewAllLabel}
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight size={16} />
             </Link>
           )}
         </div>
 
+        {isEmpty && <div className="hpc-empty">{emptyContent}</div>}
+
         {/* Product Carousel */}
-        <div className="relative group/track">
-          <div
-            ref={scrollRef}
-            className={`flex overflow-x-auto no-scrollbar scroll-smooth ${isChristmas ? 'xmas-track' : 'gap-4 sm:gap-5 pb-4'
-              }`}
-          >
+        <div className="hpc-trackwrap" hidden={isEmpty}>
+          <div ref={scrollRef} className={`hpc-track no-scrollbar ${isChristmas ? 'xmas-track' : 'is-default'}`}>
             {isLoading
               ? Array.from({ length: 8 }).map((_, index) => (
-                <div
-                  key={`product-skeleton-${index}`}
-                  style={
-                    isChristmas
-                      ? { animationDelay: `${Math.min(index, 8) * 80}ms` }
-                      : undefined
-                  }
-                  className={
-                    isChristmas
-                      ? 'product-slide xmas-slide'
-                      : 'product-slide w-[228px] sm:w-[255px] lg:w-[272px] shrink-0'
-                  }
-                >
                   <div
-                    className={
-                      isChristmas
-                        ? 'rounded-2xl bg-white border border-[#E6D8B5] p-2 shadow-[0_8px_24px_rgba(37,75,56,0.08)]'
-                        : ''
-                    }
+                    key={`product-skeleton-${index}`}
+                    style={isChristmas ? { animationDelay: `${Math.min(index, 8) * 80}ms` } : undefined}
+                    className={isChristmas ? 'product-slide xmas-slide' : 'product-slide hpc-slide'}
                   >
-                    <ProductCardSkeleton />
+                    <div className={isChristmas ? 'hpc-xcard-skel' : ''}>
+                      <ProductCardSkeleton />
+                    </div>
                   </div>
-                </div>
-              ))
+                ))
               : products.map((product, index) => (
-                <div
-                  key={product.id}
-                  style={
-                    isChristmas
-                      ? { animationDelay: `${Math.min(index, 8) * 80}ms` }
-                      : undefined
-                  }
-                  className={
-                    isChristmas
-                      ? 'product-slide xmas-slide xmas-enter'
-                      : 'product-slide w-[228px] sm:w-[255px] lg:w-[272px] shrink-0'
-                  }
-                >
                   <div
-                    className={
-                      isChristmas
-                        ? 'xmas-card rounded-2xl bg-white border border-[#E6D8B5] p-2 shadow-[0_8px_24px_rgba(37,75,56,0.08)] hover:shadow-[0_18px_40px_rgba(156,48,53,0.16)] hover:border-[#C9A24B]'
-                        : ''
-                    }
+                    key={product.id}
+                    style={isChristmas ? { animationDelay: `${Math.min(index, 8) * 80}ms` } : undefined}
+                    className={isChristmas ? 'product-slide xmas-slide xmas-enter' : 'product-slide hpc-slide'}
                   >
-                    <ProductCard
-                      product={product}
-                      loading={index < 4 ? 'eager' : 'lazy'}
-                      fetchPriority={index < 2 ? 'high' : 'auto'}
-                    />
+                    <div className={isChristmas ? 'xmas-card hpc-xcard' : ''}>
+                      <ProductCard
+                        product={product}
+                        loading={index < 4 ? 'eager' : 'lazy'}
+                        fetchPriority={index < 2 ? 'high' : 'auto'}
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
           </div>
 
           <button
             type="button"
             onClick={() => scrollTrack(-1)}
             aria-label={`Scroll ${title || 'products'} left`}
-            className={`${arrowBase} ${isChristmas ? 'left-3' : '-left-3'} ${arrowTheme}`}
+            className={`hpc-arrow is-left ${isChristmas ? 'is-xmas' : ''}`}
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft size={20} />
           </button>
 
           <button
             type="button"
             onClick={() => scrollTrack(1)}
             aria-label={`Scroll ${title || 'products'} right`}
-            className={`${arrowBase} ${isChristmas ? 'right-3' : '-right-3'} ${arrowTheme}`}
+            className={`hpc-arrow is-right ${isChristmas ? 'is-xmas' : ''}`}
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight size={20} />
           </button>
         </div>
 
         {/* Slider Bars */}
         {totalSlides > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-1">
+          <div className="hpc-bars">
             {Array.from({ length: totalSlides }).map((_, index) => (
               <button
                 key={index}
                 type="button"
                 onClick={() => goToSlide(index)}
                 aria-label={`Go to slide ${index + 1}`}
-                className="py-2 px-0.5"
+                className="hpc-bar-btn"
               >
                 <span
-                  className={`block h-[3px] rounded-full transition-all duration-500 ${activeIndex === index
-                      ? isChristmas
-                        ? 'w-10 bg-[#9C3035] shadow-[0_0_8px_rgba(156,48,53,0.45)]'
-                        : 'w-9 bg-[#5A6216]'
-                      : isChristmas
-                        ? 'w-5 bg-[#D9C9A3] hover:bg-[#C9A24B]'
-                        : 'w-5 bg-[#E6DDCE] hover:bg-[#A7AD87]'
-                    }`}
+                  className={`hpc-bar${activeIndex === index ? ' is-active' : ''}${isChristmas ? ' is-xmas' : ''}`}
                 />
               </button>
             ))}
@@ -1108,14 +1023,12 @@ export function HorizontalProductCarousel({
         )}
 
         {isChristmas && (
-          <div className="flex justify-center items-center gap-3 mt-6">
-            <span className="h-px w-10 bg-[#C9A24B]/50" />
-            <Snowflake className="xmas-spin w-4 h-4 text-[#9C3035]" />
-            <span className="text-[9px] uppercase tracking-[0.22em] text-[#7B8175] font-semibold">
-              Made for a magical Christmas
-            </span>
-            <Snowflake className="xmas-spin w-4 h-4 text-[#9C3035]" />
-            <span className="h-px w-10 bg-[#C9A24B]/50" />
+          <div className="hpc-foot">
+            <span className="hpc-foot-line" />
+            <Snowflake size={16} color="#9C3035" className="xmas-spin" />
+            <span className="hpc-foot-text">Made for a magical Christmas</span>
+            <Snowflake size={16} color="#9C3035" className="xmas-spin" />
+            <span className="hpc-foot-line" />
           </div>
         )}
       </div>

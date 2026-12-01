@@ -1,72 +1,159 @@
-import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
-import { submitNewsletterSignup } from '../../services/storefrontService';
+import { useEffect, useRef, useState } from 'react';
+import { AlertCircle, ArrowRight, CheckCircle2, Info, Loader2 } from 'lucide-react';
+import { subscribeNewsletter } from '../../api/bigcommerce.js';
+import { MEDIA } from '../../data/media.js';
+import { isEmail } from '../../utils/format.js';
+import { BrandLogo } from '../common/BrandLogo.jsx';
+import { SafeImage } from '../common/SafeImage.jsx';
+
+// The site's only newsletter signup (homepage). Subscribes through BigCommerce's
+// newsletter.subscribe mutation via subscribeNewsletter(); success is shown only when
+// BigCommerce returns no errors.
+
+const MESSAGES = {
+  success: 'Thank you for subscribing! Look out for a little bloom in your inbox soon.',
+  already: 'This email is already subscribed to the Let’s Talk Flowers newsletter.',
+  invalid: 'Please enter a valid email address (e.g. you@example.com).',
+  failed: 'We couldn’t subscribe you right now. Please try again in a moment.',
+};
+
+/** Adds `is-visible` once the section scrolls into view (for the entrance animation). */
+function useRevealOnScroll() {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, visible];
+}
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState('idle');
-  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [message, setMessage] = useState(null); // { kind: 'success' | 'info' | 'error', text }
+  const inFlight = useRef(false);
+  const [sectionRef, visible] = useRevealOnScroll();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Please enter a valid email address.');
+    if (inFlight.current) return; // no duplicate submissions
+    const value = email.trim();
+    if (!isEmail(value)) {
+      setMessage({ kind: 'error', text: MESSAGES.invalid });
       return;
     }
-    setError('');
-    setStatus('submitting');
-    await submitNewsletterSignup(email.trim());
-    setStatus('success');
-    setEmail('');
+    inFlight.current = true;
+    setSubmitting(true);
+    setMessage(null);
+    try {
+      const result = await subscribeNewsletter(value);
+      if (result.alreadySubscribed) {
+        // BigCommerce returned an "already subscribed" error: not a new subscription.
+        setMessage({ kind: 'info', text: MESSAGES.already });
+      } else {
+        // errors: [] — subscription confirmed by BigCommerce.
+        setMessage({ kind: 'success', text: MESSAGES.success });
+        setEmail('');
+      }
+    } catch (err) {
+      setMessage({ kind: 'error', text: err.message || MESSAGES.failed });
+    } finally {
+      inFlight.current = false;
+      setSubmitting(false);
+    }
   };
 
-  return (
-    <section className="py-12 sm:py-14 bg-[#FAF7F2] border-t border-[#EAE4D8]">
-      <div className="max-w-[780px] mx-auto px-4 sm:px-6 text-center">
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#5A6216] mb-2">
-          <Sparkles className="w-3.5 h-3.5 text-[#5A6216]" />
-          <span>Seasonal Releases &amp; Danforth VIP Perks</span>
-        </p>
-        <h2 className="font-script text-4xl sm:text-5xl text-[#4B5210]">
-          Stay in Bloom With Us
-        </h2>
-        <p className="mt-2 text-sm text-[#646865]">
-          Get early access to Christmas Holiday pre-orders, Mother&rsquo;s Day drops, and fresh
-          summer bouquets.
-        </p>
+  const MessageIcon = message?.kind === 'success' ? CheckCircle2 : message?.kind === 'info' ? Info : AlertCircle;
 
-        {status === 'success' ? (
-          <div className="mt-6 inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white border border-[#EAE4D8] text-[#5A6216] text-sm font-semibold shadow-xs">
-            <CheckCircle2 className="w-5 h-5" />
-            <span>You&rsquo;re subscribed to Let&rsquo;s Talk Flowers!</span>
+  return (
+    <section ref={sectionRef} className="ltf nl-section" aria-labelledby="nl-title">
+      <div className={`nl-card${visible ? ' is-visible' : ''}`}>
+        <div className="nl-media">
+          <SafeImage
+            src={MEDIA.blushBouquet.src}
+            webp={MEDIA.blushBouquet.webp}
+            alt="Hand-tied bouquet of blush roses and peach ranunculus wrapped in pink paper with a silk ribbon"
+            wrapperClassName="nl-media-img"
+          />
+          <span className="nl-media-caption">Fresh from our Danforth Ave studio</span>
+        </div>
+
+        <div className="nl-content">
+          <div className="nl-logo">
+            <BrandLogo compact />
           </div>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="mt-6 flex flex-col sm:flex-row gap-2.5 max-w-lg mx-auto"
-          >
+          <p className="nl-kicker">The Let&rsquo;s Talk Flowers Newsletter</p>
+          <h2 id="nl-title" className="nl-title">
+            A Little <em>Bloom</em> in Your Inbox
+          </h2>
+          <span className="nl-rule" aria-hidden="true" />
+          <p className="nl-text">
+            Be the first to discover our newest floral collections, seasonal arrangements, special launches and
+            exclusive offers from Let&rsquo;s Talk Flowers.
+          </p>
+
+          <form onSubmit={handleSubmit} className="nl-form" noValidate aria-busy={submitting}>
+            <label htmlFor="nl-email" className="nl-sr-only">
+              Email address
+            </label>
             <input
+              id="nl-email"
               type="email"
+              name="email"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                setError('');
+                if (message?.kind !== 'success') setMessage(null);
               }}
               placeholder="Enter your email address"
-              aria-label="Email address"
-              className="flex-1 h-12 px-5 rounded-full bg-white border border-[#DCD8CF] text-sm text-[#1F2421] placeholder:text-[#848882] focus:border-[#5A6216]"
+              autoComplete="email"
+              inputMode="email"
+              disabled={submitting}
+              aria-invalid={message?.kind === 'error' || undefined}
+              aria-describedby="nl-feedback"
+              className={`nl-input${message?.kind === 'error' ? ' is-error' : ''}`}
             />
-            <button
-              type="submit"
-              disabled={status === 'submitting'}
-              className="h-12 px-7 bg-[#5A6216] hover:bg-[#484F11] text-white text-sm font-semibold rounded-full transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shadow-[0_6px_18px_rgba(90,98,22,0.22)]"
-            >
-              <span>Subscribe</span>
-              <ArrowRight className="w-4 h-4" />
+            <button type="submit" disabled={submitting} className="nl-btn">
+              {submitting ? (
+                <>
+                  <Loader2 size={16} className="nl-spin" aria-hidden="true" />
+                  <span>Subscribing…</span>
+                </>
+              ) : (
+                <>
+                  <span>Subscribe</span>
+                  <ArrowRight size={16} className="nl-btn-arrow" aria-hidden="true" />
+                </>
+              )}
             </button>
           </form>
-        )}
-        {error && <p className="mt-2.5 text-xs font-semibold text-[#D62828]">{error}</p>}
+
+          <div id="nl-feedback" aria-live="polite">
+            {message && (
+              <p className={`nl-msg is-${message.kind}`} role={message.kind === 'error' ? 'alert' : 'status'}>
+                <MessageIcon size={16} aria-hidden="true" />
+                <span>{message.text}</span>
+              </p>
+            )}
+          </div>
+
+          <p className="nl-note">A little floral inspiration, delivered occasionally. Unsubscribe anytime.</p>
+        </div>
       </div>
     </section>
   );

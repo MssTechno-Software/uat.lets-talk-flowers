@@ -1,48 +1,63 @@
-import React from 'react';
-import { Heart } from 'lucide-react';
-import { PRODUCTS } from '../data/catalog';
-import { useStore } from '../context/StoreContext';
-import { SeoHead } from '../components/common/SeoHead';
-import { Breadcrumbs, EmptyState } from '../components/common/StateFeedback';
-import { ProductCard } from '../components/shop/ProductCard';
+import { Link } from 'react-router-dom';
+import { Heart, Info } from 'lucide-react';
+import { getProductsByIds } from '../api/bigcommerce.js';
+import { PageTitle } from '../components/Common.jsx';
+import { ProductGridSkeleton } from '../components/common/SkeletonLoader.jsx';
+import { Breadcrumbs, EmptyState, ErrorState } from '../components/common/StateFeedback.jsx';
+import { ProductCard } from '../components/shop/ProductCard.jsx';
+import { useStore } from '../store/StoreContext.jsx';
+import { useAsync } from '../utils/useAsync.js';
 
-export function WishlistPage() {
-  const { wishlistIds } = useStore();
-  const savedProducts = PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+export default function WishlistPage() {
+  const { wishlist, wishlistSource, wishlistLoading, customer } = useStore();
+  // Live product data for the saved ids (removed products simply drop out).
+  const state = useAsync(() => getProductsByIds(wishlist), [wishlist.join(',')]);
+  const products = (state.data ?? []).filter((p) => wishlist.includes(p.id));
+  const loading = wishlistLoading || (state.loading && !state.data && wishlist.length > 0);
 
   return (
-    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-8 sm:py-12 min-h-[60vh] animate-fade-up">
-      <SeoHead
-        title="Your Saved Wishlist"
-        description="View your favourite floral arrangements saved at Let's Talk Flowers."
-      />
+    <div className="ltf pg-wrap is-wishlist animate-fade-up">
+      <PageTitle title="Your Saved Wishlist" />
       <Breadcrumbs items={[{ label: 'Wishlist' }]} />
 
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-11 h-11 rounded-full bg-[#FFF0F0] text-[#5A6216] flex items-center justify-center">
-          <Heart className="w-5 h-5 fill-current" />
+      <div className="wl-head">
+        <div className="wl-icon">
+          <Heart size={20} fill="currentColor" />
         </div>
         <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#1F2421]">
-            Your Floral Wishlist ({savedProducts.length})
-          </h1>
-          <p className="text-xs sm:text-sm text-[#646865]">
-            Your favourite Christmas and Summer bouquets saved in one place.
-          </p>
+          <h1 className="wl-h1">Your Floral Wishlist ({wishlist.length})</h1>
+          <p className="wl-sub">Your favourite bouquets saved in one place.</p>
         </div>
       </div>
 
-      {savedProducts.length === 0 ? (
+      <p className="wl-source" role="note">
+        <Info size={14} className="is-olive" />
+        {wishlistSource === 'account' ? (
+          <span>Saved to your Let&rsquo;s Talk Flowers account{customer ? ` (${customer.email})` : ''} — available on any device you sign in on.</span>
+        ) : (
+          <span>
+            Saved in this browser only. <Link to="/account">Sign in</Link> to keep your wishlist on your account.
+          </span>
+        )}
+      </p>
+
+      {loading ? (
+        <ProductGridSkeleton count={Math.min(Math.max(wishlist.length, 4), 8)} />
+      ) : state.error ? (
+        <ErrorState onRetry={state.retry} />
+      ) : wishlist.length === 0 ? (
         <EmptyState
           title="Your Wishlist Is Empty"
           description="Tap the heart icon on any bouquet to watch it fly straight into your saved Wishlist!"
           actionLabel="Explore Fresh Flowers"
-          actionTo="/flowers"
+          actionTo="/shop-all"
         />
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-          {savedProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+        <div className="home-grid">
+          {products.map((product) => (
+            <div key={product.id} className="wl-item animate-fade-up">
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       )}

@@ -1,205 +1,159 @@
-
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Heart, Plus } from 'lucide-react';
+import { Check, Eye, Heart, Loader2, ShoppingBag } from 'lucide-react';
+import { useStore } from '../../store/StoreContext.jsx';
+import { formatPrice } from '../../utils/format.js';
+import { SafeImage } from '../common/SafeImage.jsx';
 
-import { formatCad } from '../../data/catalog';
-import { useStore } from '../../context/StoreContext';
-import { SafeImage } from '../common/SafeImage';
-
-export function ProductCard({
-  product,
-  loading = 'lazy',
-  fetchPriority = 'auto',
-}) {
-  const {
-    addToCart,
-    toggleWishlist,
-    isWishlisted,
-    setQuickViewProduct,
-    pushToast,
-  } = useStore();
-
+/**
+ * Product card from the original site, fed by a BigCommerce product (see mapProduct in api/bigcommerce.js).
+ * Quick add puts the product straight in the BigCommerce cart; products with required options
+ * (or sold out ones) open Quick View instead so the shopper can choose first.
+ */
+export function ProductCard({ product, loading = 'lazy', fetchPriority = 'auto' }) {
+  const { addToCart, toggleWishlist, isInWishlist, isWishlistPending, setQuickViewProduct, cartBusy } = useStore();
   const [heartBurst, setHeartBurst] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(!product?.image);
+  const [addState, setAddState] = useState('idle'); // idle | adding | added (this card's button only)
 
-  const saved = isWishlisted(product.id);
+  const saved = isInWishlist(product.id);
+  const pending = isWishlistPending(product.id);
+  const href = `/product/${product.slug}`;
 
-  // Reset image state whenever the product image changes.
   useEffect(() => {
     setImageLoaded(!product?.image);
   }, [product?.image]);
 
-  const handleToggleWishlist = (e) => {
+  const handleToggleWishlist = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-
-    const added = toggleWishlist(product.id, e.currentTarget);
-
+    const added = await toggleWishlist(product, e.currentTarget);
     if (added) {
       setHeartBurst(true);
-      window.setTimeout(() => setHeartBurst(false), 550);
+      setTimeout(() => setHeartBurst(false), 550);
     }
-
-    pushToast(
-      added
-        ? `${product.name} saved to your Wishlist`
-        : `${product.name} removed from your Wishlist`,
-      'wishlist'
-    );
   };
 
-  const handleQuickAdd = (e) => {
+  const handleQuickAdd = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-
-    const defaultSize = product.availableSizes?.[0];
-    const defaultColour = product.availableColours?.[0];
-
-    addToCart(
-      {
-        productId: product.id,
-        slug: product.slug,
-        sku: product.sku,
-        name: product.name,
-        image: product.image,
-        unitPrice: product.price,
-        quantity: 1,
-        size: defaultSize?.id,
-        sizeLabel: defaultSize?.label,
-        colour: defaultColour?.label,
-      },
-      e.currentTarget
-    );
-
-    pushToast(`${product.name} added to your shopping bag`);
+    if (product.hasRequiredOptions || !product.inStock) {
+      setQuickViewProduct(product);
+      return;
+    }
+    setAddState('adding');
+    // Existing BigCommerce add-to-cart (StoreContext): shows its own success / error notice.
+    const ok = await addToCart({
+      productId: product.id,
+      quantity: 1,
+      name: product.name,
+      image: product.image,
+      sourceEl: e.currentTarget,
+    });
+    setAddState(ok ? 'added' : 'idle');
+    if (ok) setTimeout(() => setAddState('idle'), 1600);
   };
+
+  const needsChoice = product.hasRequiredOptions || !product.inStock;
+  const addLabel = !product.inStock ? 'View' : product.hasRequiredOptions ? 'Options' : addState === 'added' ? 'Added' : 'Add';
+  const AddIcon = addState === 'adding' ? Loader2 : addState === 'added' ? Check : ShoppingBag;
 
   const handleQuickView = (e) => {
     e.preventDefault();
     e.stopPropagation();
-
     setQuickViewProduct(product);
   };
 
   return (
-    <article className="relative group flex flex-col">
-
-      {/* PRODUCT CARD SKELETON */}
+    <article className="ltf group pc-card">
+      {/* PRODUCT CARD SKELETON (until the photo has loaded) */}
       {!imageLoaded && (
-        <div className="absolute inset-0 z-30 rounded-2xl overflow-hidden bg-white border border-[#EAE4D8]">
-          {/* Image skeleton */}
-          <div className="aspect-[4/4.3] w-full bg-[#F1EEE8] animate-pulse">
-            <div className="w-full h-full flex items-center justify-center">
-              <div className="w-12 h-12 rounded-full bg-[#E5DFD3]" />
-            </div>
+        <div className="pc-skel" aria-hidden="true">
+          <div className="pc-skel-img">
+            <div className="pc-skel-dot" />
           </div>
-
-          {/* Product details skeleton */}
-          <div className="p-3 sm:p-4 space-y-3">
-            <div className="h-3 w-3/4 rounded-full bg-[#EAE5DC] animate-pulse" />
-            <div className="h-3 w-1/2 rounded-full bg-[#EAE5DC] animate-pulse" />
-
-            <div className="flex items-center justify-between pt-1">
-              <div className="h-4 w-16 rounded-full bg-[#E5DFD3] animate-pulse" />
-              <div className="h-8 w-8 rounded-full bg-[#EAE5DC] animate-pulse" />
+          <div className="pc-skel-body">
+            <div className="pc-skel-line" style={{ width: '75%' }} />
+            <div className="pc-skel-line" style={{ width: '50%' }} />
+            <div className="pc-skel-row">
+              <div className="pc-skel-price" />
+              <div className="pc-skel-btn" />
             </div>
           </div>
         </div>
       )}
 
-      {/* ACTUAL PRODUCT CARD */}
-      <div
-        className={`flex flex-col transition-opacity duration-300 ${
-          imageLoaded ? 'opacity-100' : 'opacity-0'
-        }`}
-        aria-hidden={!imageLoaded}
-      >
-        {/* PRODUCT IMAGE */}
-        <div className="relative rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#EAE4D8] group-hover:border-[#B9BFA0] group-hover:shadow-[0_12px_28px_rgba(75,82,16,0.10)] transition-all duration-300">
-
-          <Link
-            to={`/product/${product.slug}`}
-            className="block"
-            tabIndex={imageLoaded ? 0 : -1}
-          >
+      <div className={`pc-content${imageLoaded ? ' is-ready' : ''}`} aria-hidden={!imageLoaded}>
+        <div className="pc-media">
+          <Link to={href} className="pc-media-link" tabIndex={imageLoaded ? 0 : -1}>
             <SafeImage
               src={product.image}
-              alt={product.name}
+              alt={product.imageAlt || product.name}
               loading={loading}
               fetchPriority={fetchPriority}
-              wrapperClassName="aspect-[4/4.3] w-full"
-              className="group-hover:scale-105 transition-transform duration-500 ease-out"
+              wrapperClassName="pc-img-wrap"
+              className="pc-img"
               onLoad={() => setImageLoaded(true)}
               onError={() => setImageLoaded(true)}
             />
           </Link>
 
-          {/* WISHLIST BUTTON */}
+          {!product.inStock && <span className="pc-flag">Sold out</span>}
+          {product.inStock && product.compareAt && <span className="pc-flag is-sale">Sale</span>}
+
           <button
             type="button"
             onClick={handleToggleWishlist}
-            aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
-            className={`absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border transition-all duration-300 ${
-              saved
-                ? 'bg-[#FFF0F0] border-[#F2C8C8] text-[#D84A55]'
-                : 'bg-white/90 border-white/70 text-[#555B50] hover:text-[#D84A55] hover:bg-white'
-            }`}
+            disabled={pending}
+            aria-pressed={saved}
+            aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+            className={`pc-wish${saved ? ' is-saved' : ''}`}
           >
             <Heart
-              className={`w-[17px] h-[17px] transition-transform duration-300 ${
-                saved ? 'fill-current scale-110' : ''
-              } ${heartBurst ? 'scale-125' : ''}`}
+              size={17}
+              className={`pc-wish-icon${saved ? ' is-filled' : ''}${heartBurst ? ' is-burst' : ''}`}
             />
           </button>
 
-          {/* QUICK VIEW BUTTON */}
-          <button
-            type="button"
-            onClick={handleQuickView}
-            aria-label="Quick view product"
-            className="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-md border border-white/70 text-[#555B50] hover:text-[#5A6216] hover:bg-white flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300"
-          >
-            <Eye className="w-[17px] h-[17px]" />
+          <button type="button" onClick={handleQuickView} aria-label={`Quick view ${product.name}`} className="pc-quick">
+            <Eye size={17} />
           </button>
 
-          {/* QUICK ADD BUTTON */}
           <button
             type="button"
             onClick={handleQuickAdd}
-            aria-label="Add to shopping bag"
-            className="absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-white shadow-md text-[#5A6216] hover:bg-[#5A6216] hover:text-white flex items-center justify-center transition-all duration-300 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+            disabled={cartBusy}
+            aria-busy={addState === 'adding'}
+            aria-label={
+              !product.inStock
+                ? `View ${product.name} (sold out)`
+                : product.hasRequiredOptions
+                  ? `Choose options for ${product.name}`
+                  : `Add ${product.name} to shopping bag`
+            }
+            className={`pc-add${addState !== 'idle' ? ` is-${addState}` : ''}${needsChoice ? ' is-choice' : ''}`}
           >
-            <Plus className="w-5 h-5" />
+            <AddIcon size={16} strokeWidth={2} className="pc-add-icon" aria-hidden="true" />
+            <span className="pc-add-label">
+              {addLabel}
+              {addLabel === 'Add' && <span className="pc-add-more"> to Bag</span>}
+            </span>
           </button>
         </div>
 
-        {/* PRODUCT INFORMATION */}
-        <div className="pt-3 px-0.5 flex flex-col flex-1">
-
-          <Link
-            to={`/product/${product.slug}`}
-            className="block"
-            tabIndex={imageLoaded ? 0 : -1}
-          >
-            <h3 className="text-sm font-semibold text-[#1F2421] leading-snug line-clamp-2 group-hover:text-[#5A6216] transition-colors">
-              {product.name}
-            </h3>
+        <div className="pc-info">
+          <Link to={href} className="pc-title-link" tabIndex={imageLoaded ? 0 : -1}>
+            <h3 className="pc-title">{product.name}</h3>
           </Link>
-
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <p className="text-sm font-bold text-[#1F2421]">
-              {formatCad(product.price)}
+          <div className="pc-row">
+            <p className="pc-price tabular-price">
+              {formatPrice(product.price)}
+              {product.compareAt && <s className="pc-was">{formatPrice(product.compareAt)}</s>}
             </p>
-
-            {product.availableSizes?.length > 0 && (
-              <span className="text-[10px] text-[#777B72]">
-                {product.availableSizes.length} sizes
-              </span>
-            )}
           </div>
         </div>
       </div>
     </article>
   );
 }
+export default ProductCard;

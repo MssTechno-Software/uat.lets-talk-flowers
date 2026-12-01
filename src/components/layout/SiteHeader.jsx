@@ -1,8 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-
 import {
-  Briefcase,
   ChevronDown,
   Heart,
   Menu,
@@ -10,18 +8,16 @@ import {
   ShoppingBag,
   Sparkles,
   User,
+  Phone,
 } from 'lucide-react';
 
-import { MAIN_NAV_ITEMS } from '../../data/navigation';
-import { useStore } from '../../context/StoreContext';
-import { BrandLogo } from '../common/BrandLogo';
-import { SearchBar } from './SearchBar';
-import { MegaMenu } from './MegaMenu';
-import { MobileNavigation } from './MobileNavigation';
-import { DeliveryLocationModal } from './DeliveryLocationModal';
-
-// Brand palette inspired by the supplied Let's Talk Flowers logo:
-// deep olive + floral rose + soft blush + warm ivory.
+import { MAIN_NAV_ITEMS } from '../../data/navigation.js';
+import { useStore } from '../../store/StoreContext.jsx';
+import { BrandLogo } from '../common/BrandLogo.jsx';
+import { SearchBar } from './SearchBar.jsx';
+import { MegaMenu } from './MegaMenu.jsx';
+import { MobileNavigation } from './MobileNavigation.jsx';
+import { DeliveryLocationModal } from './DeliveryLocationModal.jsx';
 
 function CanadaFlagIcon() {
   return (
@@ -30,9 +26,8 @@ function CanadaFlagIcon() {
       height="14"
       viewBox="0 0 24 16"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className="rounded-[2px] shrink-0"
+      className="ltf-flag"
     >
       <rect width="24" height="16" fill="#FFFFFF" />
       <rect width="6" height="16" fill="#D52B1E" />
@@ -48,8 +43,9 @@ function CanadaFlagIcon() {
 export function SiteHeader() {
   const {
     deliveryLocation,
-    cartCount,
-    wishlistIds,
+    cartSummary,
+    wishlist,
+    customer,
     headerWishlistRef,
     headerCartRef,
     wishlistBump,
@@ -66,243 +62,222 @@ export function SiteHeader() {
   const headerRef = useRef(null);
   const hoverTimeoutRef = useRef(null);
 
-  useEffect(() => {
-    setActiveMenuId(null);
-    setMobileOpen(false);
-    setMobileSearchOpen(false);
-  }, [location.pathname, location.search]);
-
-  useEffect(() => {
-    function handleOutside(event) {
-      if (headerRef.current && !headerRef.current.contains(event.target)) {
-        setActiveMenuId(null);
-      }
-    }
-
-    function handleEsc(event) {
-      if (event.key === 'Escape') {
-        setActiveMenuId(null);
-      }
-    }
-
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
-
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
-
-      if (hoverTimeoutRef.current) {
-        window.clearTimeout(hoverTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const handleMouseEnter = (id, hasDropdown) => {
+  const clearHoverTimeout = useCallback(() => {
     if (hoverTimeoutRef.current) {
       window.clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
     }
+  }, []);
 
+  const closeMegaMenu = useCallback(() => {
+    clearHoverTimeout();
+    setActiveMenuId(null);
+  }, [clearHoverTimeout]);
+
+  // Close menus when the route changes.
+  useEffect(() => {
+    closeMegaMenu();
+    setMobileOpen(false);
+    setMobileSearchOpen(false);
+  }, [location.pathname, location.search, closeMegaMenu]);
+
+  // Close when clicking outside the actual white mega-menu card.
+  // The surrounding .ltf-mega wrapper can cover the full viewport width,
+  // so it must NOT be treated as part of the clickable card.
+  useEffect(() => {
+    if (!activeMenuId) return undefined;
+
+    const handleOutsidePointer = (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const clickedInsideCard = target.closest('.ltf-mega-card');
+      const clickedDropdownTrigger = target.closest('.ltf-nav-dropdown');
+
+      if (clickedInsideCard || clickedDropdownTrigger) return;
+
+      closeMegaMenu();
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') closeMegaMenu();
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointer, true);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointer, true);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [activeMenuId, closeMegaMenu]);
+
+  useEffect(() => {
+    return () => clearHoverTimeout();
+  }, [clearHoverTimeout]);
+
+  const handleMouseEnter = (id, hasDropdown) => {
+    clearHoverTimeout();
     setActiveMenuId(hasDropdown ? id : null);
   };
 
-  const handleMouseLeaveHeader = () => {
+  const handleMouseLeaveHeader = (event) => {
+    const nextTarget = event.relatedTarget;
+
+    if (
+      nextTarget instanceof Node &&
+      headerRef.current?.contains(nextTarget)
+    ) {
+      return;
+    }
+
+    clearHoverTimeout();
     hoverTimeoutRef.current = window.setTimeout(() => {
       setActiveMenuId(null);
-    }, 160);
+      hoverTimeoutRef.current = null;
+    }, 180);
   };
 
   const activeNavItem =
     MAIN_NAV_ITEMS.find((item) => item.id === activeMenuId) || null;
 
-  const shortCity = deliveryLocation?.city?.split(' ')[0] || 'Toronto';
+  const shortCity =
+    deliveryLocation?.city?.split(' (')[0] || 'Toronto';
 
-  const iconButtonBase =
-    'relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFFEFC] transition-all duration-200';
+  const cartCount = cartSummary.count;
+  const wishlistCount = wishlist.length;
 
   return (
     <>
       <header
         ref={headerRef}
         onMouseLeave={handleMouseLeaveHeader}
-        className="
-          sticky top-0 z-40 w-full
-          bg-[#FFFCF7]/95
-          backdrop-blur-xl
-          shadow-[0_5px_24px_rgba(72,57,35,0.07)]
-        "
+        className="ltf ltf-header"
       >
-        {/* TOP ROW: BRAND, LOCATION, SEARCH AND ACTIONS */}
-        <div className="w-full px-4 sm:px-6 xl:px-8">
-          <div className="flex min-h-[76px] items-center justify-between gap-3 lg:min-h-[88px] lg:gap-5">
-            {/* LEFT: MOBILE MENU, LOGO AND LOCATION */}
-            <div className="flex min-w-0 shrink-0 items-center gap-3 lg:gap-5">
+        {/* TOP HEADER */}
+        <div className="ltf-header-top">
+          <div className="ltf-header-row">
+            {/* BRAND AND LOCATION */}
+            <div className="ltf-header-left">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open menu"
-                className="
-                  -ml-1 flex h-10 w-10 shrink-0 items-center justify-center
-                  rounded-full text-[#48490B] transition-colors
-                  hover:bg-[#F1EBDD] lg:hidden
-                "
+                className="ltf-menu-btn"
               >
-                <Menu className="h-5 w-5" />
+                <Menu size={20} />
               </button>
 
               <Link
                 to="/"
                 aria-label="Let's Talk Flowers Home"
-                className="flex shrink-0 items-center"
+                className="ltf-header-logo"
               >
-                <BrandLogo compact={false} />
+                <BrandLogo />
               </Link>
 
               <button
                 type="button"
-                onClick={() => setLocationModalOpen(true)}
-                className="
-                  hidden h-10 shrink-0 items-center gap-2 rounded-full
-                  border border-[#E9DED2] bg-[#F8F2EC] px-3.5
-                  text-sm font-medium text-[#383A27] transition-colors
-                  hover:border-[#D9C7B7] hover:bg-[#F3EAE2] md:inline-flex
-                "
+                onClick={() => {
+                  closeMegaMenu();
+                  setLocationModalOpen(true);
+                }}
+                className="ltf-location-btn"
               >
                 <CanadaFlagIcon />
-                <span className="max-w-[105px] truncate">{shortCity}</span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#55550D]" />
+                <span className="ltf-location-city">{shortCity}</span>
+                <ChevronDown size={14} className="ltf-location-chevron" />
               </button>
             </div>
 
-            {/* CENTER: DESKTOP SEARCH */}
-            <div className="mx-auto hidden min-w-[220px] max-w-[620px] flex-1 lg:block">
+            {/* DESKTOP SEARCH */}
+            <div className="ltf-header-search">
               <SearchBar />
             </div>
 
-            {/* RIGHT: HEADER ACTIONS */}
-            <div className="flex shrink-0 items-center justify-end gap-2 lg:gap-2.5">
-              <Link
-                to="/quote"
-                className="
-                  hidden h-10 shrink-0 items-center justify-center gap-2
-                  rounded-full border border-[#E9DED2] bg-[#FFFEFC] px-4
-                  text-xs font-semibold text-[#41412C] transition-all
-                  hover:border-[#B9A96B] hover:bg-[#F7F0E6]
-                  hover:text-[#55550D] xl:inline-flex
-                "
-              >
-                <Briefcase className="h-4 w-4 text-[#55550D]" />
-                <span>Events &amp; Quote</span>
+            {/* HEADER ACTIONS */}
+            <div className="ltf-header-actions">
+              <Link to="/contact-us" className="ltf-contact-btn">
+                <Phone size={16} />
+                <span>Contact Us</span>
               </Link>
 
               <button
                 type="button"
-                onClick={() => setMobileSearchOpen((prev) => !prev)}
+                onClick={() => {
+                  closeMegaMenu();
+                  setMobileSearchOpen((prev) => !prev);
+                }}
                 aria-label="Search flowers"
-                className={`
-                  ${iconButtonBase}
-                  border border-[#E9DED2] text-[#55550D]
-                  hover:border-[#CFC49E] hover:bg-[#F5F0E6]
-                  lg:hidden
-                `}
+                className="ltf-icon-btn ltf-icon-search"
               >
-                <Search className="h-4 w-4" />
+                <Search size={16} />
               </button>
 
               <Link
                 ref={headerWishlistRef}
                 to="/wishlist"
-                aria-label="Wishlist"
-                className={`
-                  ${iconButtonBase} border
-                  ${
-                    wishlistBump
-                      ? 'animate-wishlist-bump border-[#C85A68] bg-[#FCEBED] text-[#B8324A]'
-                      : 'border-[#E9DED2] text-[#B8324A] hover:border-[#D9A0A7] hover:bg-[#FCEBED]'
-                  }
-                `}
+                aria-label={`Wishlist, ${wishlistCount} items`}
+                className={`ltf-icon-btn ltf-icon-wishlist${
+                  wishlistBump ? ' animate-wishlist-bump is-bumping' : ''
+                }`}
               >
                 <Heart
-                  className={`
-                    h-[19px] w-[19px] transition-transform
-                    ${wishlistIds.length > 0 ? 'fill-[#B8324A]/15 text-[#B8324A]' : ''}
-                  `}
+                  size={19}
                   strokeWidth={1.8}
+                  className={wishlistCount > 0 ? 'ltf-heart-filled' : ''}
                 />
-                {wishlistIds.length > 0 && (
-                  <span className="
-                    absolute -right-1 -top-1 flex h-[19px] min-w-[19px]
-                    items-center justify-center rounded-full bg-[#B8324A]
-                    px-1 text-[10px] font-bold text-white shadow-sm
-                  ">
-                    {wishlistIds.length}
-                  </span>
+                {wishlistCount > 0 && (
+                  <span className="ltf-icon-badge is-rose">{wishlistCount}</span>
                 )}
               </Link>
 
               <Link
                 ref={headerCartRef}
                 to="/cart"
-                aria-label="Shopping Bag"
-                className={`
-                  ${iconButtonBase} border
-                  ${
-                    cartBump
-                      ? 'animate-icon-bump border-[#77783B] bg-[#F0F0E4] text-[#55550D]'
-                      : 'border-[#E9DED2] text-[#55550D] hover:border-[#B9B58A] hover:bg-[#F3F1E7]'
-                  }
-                `}
+                aria-label={`Shopping Bag, ${cartCount} items`}
+                className={`ltf-icon-btn ltf-icon-cart${
+                  cartBump ? ' animate-icon-bump is-bumping' : ''
+                }`}
               >
-                <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.8} />
+                <ShoppingBag size={19} strokeWidth={1.8} />
                 {cartCount > 0 && (
-                  <span className="
-                    absolute -right-1 -top-1 flex h-[19px] min-w-[19px]
-                    items-center justify-center rounded-full bg-[#62651B]
-                    px-1 text-[10px] font-bold text-white shadow-sm
-                  ">
-                    {cartCount}
-                  </span>
+                  <span className="ltf-icon-badge is-olive">{cartCount}</span>
                 )}
               </Link>
 
               <Link
                 to="/account"
-                aria-label="Account"
-                className={`
-                  ${iconButtonBase}
-                  hidden border border-[#E9DED2] text-[#55550D]
-                  hover:border-[#B9B58A] hover:bg-[#F3F1E7] hover:text-[#41420A]
-                  sm:flex
-                `}
+                aria-label={customer ? `Account (${customer.firstName})` : 'Account'}
+                className="ltf-icon-btn ltf-icon-account"
               >
-                <User className="h-[19px] w-[19px]" strokeWidth={1.8} />
+                <User size={19} strokeWidth={1.8} />
               </Link>
             </div>
           </div>
 
+          {/* MOBILE SEARCH */}
           {mobileSearchOpen && (
-            <div className="pb-3 lg:hidden">
+            <div className="ltf-header-mobile-search">
               <SearchBar onNavigate={() => setMobileSearchOpen(false)} />
             </div>
           )}
         </div>
 
-        {/* MAIN NAVIGATION: NO DIVIDER LINES OR UNDERLINES */}
-        <nav aria-label="Main navigation" className="hidden bg-transparent lg:block">
-          <div className="
-            flex h-[52px] w-full items-center justify-between gap-5
-            px-6 xl:px-8
-          ">
-            <ul className="flex flex-1 items-center justify-between gap-3 xl:gap-5">
+        {/* MAIN NAVIGATION */}
+        <nav aria-label="Main navigation" className="ltf-nav">
+          <div className="ltf-nav-inner">
+            <ul className="ltf-nav-list">
               {MAIN_NAV_ITEMS.map((item) => {
                 const isOpen = activeMenuId === item.id;
                 const isCurrent =
                   location.pathname === item.to ||
                   (item.to !== '/' && location.pathname.startsWith(`${item.to}/`));
 
-                const activeStyle = isOpen || isCurrent;
-
                 if (!item.hasDropdown) {
+                  const holidayClass = item.isFeaturedHoliday ? ' is-holiday' : '';
+                  const currentClass = isCurrent ? ' is-current' : '';
+
                   return (
                     <li
                       key={item.id}
@@ -310,22 +285,24 @@ export function SiteHeader() {
                     >
                       <Link
                         to={item.to}
-                        className={`
-                          inline-flex h-9 items-center rounded-full px-3
-                          text-[13.5px] font-semibold whitespace-nowrap
-                          transition-all duration-200
-                          ${
-                            isCurrent
-                              ? 'bg-[#F0EBDD] text-[#4C4D0B]'
-                              : 'text-[#383A30] hover:bg-[#F5EEE6] hover:text-[#55550D]'
-                          }
-                        `}
+                        onClick={closeMegaMenu}
+                        className={`ltf-nav-link${currentClass}${holidayClass}`}
                       >
-                        {item.label}
+                        {item.isFeaturedHoliday && (
+                          <Sparkles size={14} className="ltf-nav-sparkle" />
+                        )}
+                        <span>{item.label}</span>
                       </Link>
                     </li>
                   );
                 }
+
+                const stateClass =
+                  isOpen || isCurrent
+                    ? ' is-current'
+                    : item.isFeaturedHoliday
+                      ? ' is-holiday'
+                      : '';
 
                 return (
                   <li
@@ -334,34 +311,23 @@ export function SiteHeader() {
                   >
                     <button
                       type="button"
-                      onClick={() =>
-                        setActiveMenuId((prev) => (prev === item.id ? null : item.id))
-                      }
+                      onClick={() => {
+                        clearHoverTimeout();
+                        setActiveMenuId((prev) =>
+                          prev === item.id ? null : item.id
+                        );
+                      }}
                       aria-expanded={isOpen}
-                      className={`
-                        inline-flex h-9 items-center gap-1.5 rounded-full
-                        px-3 text-[13.5px] font-semibold whitespace-nowrap
-                        transition-all duration-200
-                        ${
-                          activeStyle
-                            ? 'bg-[#F0EBDD] text-[#4C4D0B]'
-                            : item.isFeaturedHoliday
-                              ? 'text-[#B8324A] hover:bg-[#FCEBED]'
-                              : 'text-[#383A30] hover:bg-[#F5EEE6] hover:text-[#55550D]'
-                        }
-                      `}
+                      aria-haspopup="true"
+                      className={`ltf-nav-link ltf-nav-dropdown${stateClass}`}
                     >
                       {item.isFeaturedHoliday && (
-                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#B8324A]" />
+                        <Sparkles size={14} className="ltf-nav-sparkle" />
                       )}
-
                       <span>{item.label}</span>
-
                       <ChevronDown
-                        className={`
-                          h-3.5 w-3.5 transition-transform duration-200
-                          ${isOpen ? 'rotate-180 text-[#55550D]' : 'text-[#888675]'}
-                        `}
+                        size={14}
+                        className={`ltf-nav-chevron${isOpen ? ' is-open' : ''}`}
                       />
                     </button>
                   </li>
@@ -371,40 +337,34 @@ export function SiteHeader() {
 
             <Link
               to="/gift-cards"
-              className="
-                hidden shrink-0 items-center rounded-full px-3 py-2
-                text-xs font-bold text-[#55550D] transition-colors
-                hover:bg-[#F0EBDD] hover:text-[#41420A]
-                xl:inline-flex
-              "
+              onClick={closeMegaMenu}
+              className="ltf-nav-giftcards"
             >
-              Floral Gift Cards <span className="ml-1">→</span>
+              Floral Gift Cards
+              <span className="ltf-nav-arrow">→</span>
             </Link>
           </div>
         </nav>
 
+        {/* MEGA MENU */}
         {activeNavItem && (
           <div
-            onMouseEnter={() => {
-              if (hoverTimeoutRef.current) {
-                window.clearTimeout(hoverTimeoutRef.current);
-              }
-            }}
+            onMouseEnter={clearHoverTimeout}
+            onMouseLeave={handleMouseLeaveHeader}
           >
-            <MegaMenu
-              item={activeNavItem}
-              onClose={() => setActiveMenuId(null)}
-            />
+            <MegaMenu item={activeNavItem} onClose={closeMegaMenu} />
           </div>
         )}
       </header>
 
+      {/* MOBILE NAVIGATION */}
       <MobileNavigation
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         onOpenLocationModal={() => setLocationModalOpen(true)}
       />
 
+      {/* DELIVERY LOCATION */}
       <DeliveryLocationModal
         open={locationModalOpen}
         onClose={() => setLocationModalOpen(false)}

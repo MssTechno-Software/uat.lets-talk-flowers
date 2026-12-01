@@ -1,0 +1,435 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import * as bc from '../api/bigcommerce.js';
+import { DELIVERY_LOCATIONS } from '../data/navigation.js';
+import { formatDate } from '../utils/format.js';
+
+// Shared shopping state.
+//  - Cart: a real BigCommerce cart (its id is remembered in the browser).
+//  - Customer: real BigCommerce customer login (session token kept in the browser).
+//  - Wishlist: signed in  -> the customer's BigCommerce wishlist (saved on their account);
+//              guest      -> this browser only (localStorage). Guest items are added to the
+//                            account wishlist when the shopper signs in.
+//  - Delivery location: this browser only.
+
+const CART_KEY = 'ltf-cart-id';
+const LOCAL_KEY = 'ltf-local-v2';
+
+const loadLocal = () => {
+  const defaults = { wishlist: [], location: DELIVERY_LOCATIONS[0] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOCAL_KEY)) ?? {};
+    // Older saves kept only a city name.
+    const location =
+      saved.location ?? DELIVERY_LOCATIONS.find((l) => l.city === saved.city) ?? defaults.location;
+    return { wishlist: Array.isArray(saved.wishlist) ? saved.wishlist : [], location };
+  } catch {
+    return defaults;
+  }
+};
+
+const pathToSlug = (path = '') => path.replace(/^\/+|\/+$/g, '');
+
+function describeOption(o) {
+  switch (o.__typename) {
+    case 'CartSelectedDateFieldOption':
+      return { name: o.name, value: formatDate(o.date.utc.slice(0, 10)) };
+    case 'CartSelectedTextFieldOption':
+    case 'CartSelectedMultiLineTextFieldOption':
+      return { name: o.name, value: o.text };
+    case 'CartSelectedNumberFieldOption':
+      return { name: o.name, value: String(o.number) };
+    default:
+      return { name: o.name, value: o.value };
+  }
+}
+
+function summarize(cart) {
+  if (!cart) return { lines: [], count: 0, subtotal: 0, discount: 0, currency: 'CAD', isTaxIncluded: false };
+  const items = [...cart.lineItems.physicalItems, ...cart.lineItems.digitalItems];
+  return {
+    lines: items.map((i) => ({
+      lineId: i.entityId,
+      productId: i.productEntityId,
+      variantId: i.variantEntityId,
+      name: i.name,
+      slug: pathToSlug(i.path),
+      image: i.image?.url ?? null,
+      qty: i.quantity,
+      price: i.salePrice.value,
+      total: i.extendedSalePrice.value,
+      options: (i.selectedOptions ?? []).map(describeOption),
+      selectedOptions: i.selectedOptions ?? [],
+    })),
+    count: cart.lineItems.totalQuantity,
+    subtotal: cart.amount.value,
+    discount: cart.discountedAmount.value,
+    currency: cart.currencyCode,
+    isTaxIncluded: cart.isTaxIncluded,
+  };
+}
+
+const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+const StoreContext = createContext(null);
+
+export function StoreProvider({ children }) {
+  const [local, setLocal] = useState(loadLocal);
+  const [cartId, setCartIdState] = useState(() => localStorage.getItem(CART_KEY));
+  const [cart, setCart] = useState(null);
+  const [cartLoading, setCartLoading] = useState(Boolean(cartId));
+  const [cartBusy, setCartBusy] = useState(false);
+  const [customer, setCustomer] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
+
+  // Account wishlist (BigCommerce) — only while signed in.
+  const [accountWishlist, setAccountWishlist] = useState(null); // { id, items: [{itemId, productId}] } | null
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [wishlistPending, setWishlistPending] = useState([]); // product ids being saved
+
+  // Header icons: targets for the fly-to-icon animation and the "bump" when something lands.
+  const headerWishlistRef = useRef(null);
+  const headerCartRef = useRef(null);
+  const [wishlistBump, setWishlistBump] = useState(false);
+  const [cartBump, setCartBump] = useState(false);
+  const [flyEvents, setFlyEvents] = useState([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(local));
+    } catch {
+      // storage full or blocked: keep working in memory
+    }
+  }, [local]);
+
+  const setCartId = useCallback((id) => {
+    if (id) localStorage.setItem(CART_KEY, id);
+    else localStorage.removeItem(CART_KEY);
+    setCartIdState(id);
+  }, []);
+
+  // ---------------------------------------------------------------- toasts
+  const dismissToast = useCallback((id) => setToasts((prev) => prev.filter((t) => t.id !== id)), []);
+
+  /** kind: 'info' | 'wishlist' | 'error'. `link` = optional { to, label }. */
+  const notify = useCallback(
+    (message, link, kind = 'info') => {
+      const id = newId();
+      setToasts((prev) => [...prev.slice(-2), { id, message, link, kind }]);
+      setTimeout(() => dismissToast(id), kind === 'error' ? 6000 : 3000);
+    },
+    [dismissToast],
+  );
+
+  // ---------------------------------------------------------------- fly-to-icon
+  const triggerBump = useCallback((target) => {
+    const set = target === 'wishlist' ? setWishlistBump : setCartBump;
+    set(true);
+    setTimeout(() => set(false), 600);
+  }, []);
+
+  const removeFlyEvent = useCallback((id) => setFlyEvents((prev) => prev.filter((e) => e.id !== id)), []);
+
+  const triggerFlyAnimation = useCallback(
+    (type, sourceEl, imageSrc = null) => {
+      const targetEl = (type === 'wishlist' ? headerWishlistRef : headerCartRef).current;
+      if (!sourceEl || !targetEl || !sourceEl.isConnected) {
+        triggerBump(type);
+        return;
+      }
+      const src = sourceEl.getBoundingClientRect();
+      const dst = targetEl.getBoundingClientRect();
+      setFlyEvents((prev) => [
+        ...prev,
+        {
+          id: newId(),
+          type,
+          imageSrc,
+          startX: src.left + src.width / 2,
+          startY: src.top + src.height / 2,
+          endX: dst.left + dst.width / 2,
+          endY: dst.top + dst.height / 2,
+        },
+      ]);
+    },
+    [triggerBump],
+  );
+
+  // ---------------------------------------------------------------- start-up
+  useEffect(() => {
+    if (cartId) {
+      bc.getCart(cartId)
+        .then((c) => {
+          setCart(c);
+          if (!c) setCartId(null); // cart expired or was checked out
+        })
+        .catch(() => {})
+        .finally(() => setCartLoading(false));
+    }
+    bc.getCustomer()
+      .then(setCustomer)
+      .catch(() => setCustomer(null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Signed in: load the account wishlist and move this browser's guest items into it.
+  useEffect(() => {
+    if (!customer) {
+      setAccountWishlist(null);
+      return undefined;
+    }
+    let cancelled = false;
+    setWishlistLoading(true);
+    (async () => {
+      try {
+        let list = await bc.getCustomerWishlist();
+        const guestIds = local.wishlist.filter((id) => !list?.items.some((i) => i.productId === id));
+        if (guestIds.length) {
+          list = list ? await bc.addWishlistItems(list.id, guestIds) : await bc.createWishlist(guestIds);
+          setLocal((l) => ({ ...l, wishlist: [] }));
+        }
+        if (!cancelled) setAccountWishlist(list ?? { id: null, items: [] });
+      } catch (e) {
+        if (!cancelled) {
+          setAccountWishlist({ id: null, items: [], error: true });
+          notify('We couldn’t load your saved wishlist from your account.', undefined, 'error');
+        }
+      } finally {
+        if (!cancelled) setWishlistLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customer?.entityId]);
+
+  const wishlistIds = useMemo(
+    () => (customer && accountWishlist ? accountWishlist.items.map((i) => i.productId) : local.wishlist),
+    [customer, accountWishlist, local.wishlist],
+  );
+
+  /**
+   * Adds/removes a product. Returns true when it was added, false when removed, null when ignored
+   * (a save for this product is still in progress) or failed.
+   */
+  const toggleWishlist = useCallback(
+    async (product, sourceEl = null) => {
+      const id = product.id;
+      if (wishlistPending.includes(id)) return null;
+      const adding = !wishlistIds.includes(id);
+
+      // Guests: this browser only.
+      if (!customer) {
+        setLocal((l) => ({
+          ...l,
+          wishlist: adding ? [id, ...l.wishlist.filter((x) => x !== id)] : l.wishlist.filter((x) => x !== id),
+        }));
+        if (adding) triggerFlyAnimation('wishlist', sourceEl);
+        notify(
+          adding ? `${product.name} saved to your Wishlist` : `${product.name} removed from your Wishlist`,
+          adding ? { to: '/wishlist', label: 'View' } : undefined,
+          'wishlist',
+        );
+        return adding;
+      }
+
+      // Signed in: BigCommerce account wishlist (optimistic, rolled back on failure).
+      const before = accountWishlist;
+      setWishlistPending((p) => [...p, id]);
+      setAccountWishlist((w) => ({
+        ...(w ?? { id: null }),
+        items: adding
+          ? [...(w?.items ?? []), { itemId: null, productId: id }]
+          : (w?.items ?? []).filter((i) => i.productId !== id),
+      }));
+      if (adding) triggerFlyAnimation('wishlist', sourceEl);
+      try {
+        let updated;
+        if (adding) {
+          updated = before?.id ? await bc.addWishlistItems(before.id, [id]) : await bc.createWishlist([id]);
+        } else {
+          const itemIds = (before?.items ?? []).filter((i) => i.productId === id && i.itemId).map((i) => i.itemId);
+          updated = itemIds.length ? await bc.deleteWishlistItems(before.id, itemIds) : before;
+        }
+        setAccountWishlist(updated ?? { id: before?.id ?? null, items: [] });
+        notify(
+          adding ? `${product.name} saved to your Wishlist` : `${product.name} removed from your Wishlist`,
+          adding ? { to: '/wishlist', label: 'View' } : undefined,
+          'wishlist',
+        );
+        return adding;
+      } catch (e) {
+        setAccountWishlist(before);
+        notify(e.message || 'We couldn’t update your wishlist. Please try again.', undefined, 'error');
+        return null;
+      } finally {
+        setWishlistPending((p) => p.filter((x) => x !== id));
+      }
+    },
+    [customer, accountWishlist, wishlistIds, wishlistPending, notify, triggerFlyAnimation],
+  );
+
+  // ---------------------------------------------------------------- cart
+  /** Runs a cart change, keeps the UI in sync, and reports errors. */
+  const runCart = useCallback(
+    async (fn, successMessage) => {
+      setCartBusy(true);
+      try {
+        const updated = await fn();
+        setCart(updated);
+        setCartId(updated?.entityId ?? null);
+        if (successMessage) notify(successMessage, { to: '/cart', label: 'View bag' });
+        return true;
+      } catch (e) {
+        notify(e.message || 'Something went wrong with the cart.', undefined, 'error');
+        return false;
+      } finally {
+        setCartBusy(false);
+      }
+    },
+    [notify, setCartId],
+  );
+
+  const value = useMemo(() => {
+    const cartSummary = summarize(cart);
+
+    return {
+      deliveryLocation: local.location,
+      /** Short city name, e.g. "Toronto". */
+      city: local.location.city.split(' (')[0],
+      setDeliveryLocation: (location) => setLocal((l) => ({ ...l, location })),
+
+      cart,
+      cartId,
+      cartSummary,
+      cartLoading,
+      cartBusy,
+      customer,
+
+      // toasts
+      toasts,
+      notify,
+      dismissToast,
+
+      // fly-to-icon + header bumps
+      headerWishlistRef,
+      headerCartRef,
+      wishlistBump,
+      cartBump,
+      triggerBump,
+      flyEvents,
+      removeFlyEvent,
+
+      // quick view
+      quickViewProduct,
+      setQuickViewProduct,
+
+      // ---- wishlist
+      wishlist: wishlistIds,
+      /** 'account' = saved on the BigCommerce customer account; 'browser' = this browser only. */
+      wishlistSource: customer ? 'account' : 'browser',
+      wishlistLoading,
+      isWishlistPending: (productId) => wishlistPending.includes(productId),
+      isInWishlist: (productId) => wishlistIds.includes(productId),
+      toggleWishlist,
+
+      // ---- cart (BigCommerce)
+      /** Adds to the BigCommerce cart; on success flies the product photo to the bag icon. */
+      addToCart: async ({ productId, quantity = 1, selectedOptions, name, image, sourceEl }) => {
+        const ok = await runCart(async () => {
+          const lineItems = [{ productEntityId: productId, quantity, selectedOptions }];
+          if (cartId) {
+            try {
+              return await bc.addCartLineItems(cartId, lineItems);
+            } catch (e) {
+              // Saved cart no longer exists (expired / already checked out) → start a new one.
+              if (!/not found|does not exist|invalid cart/i.test(e.message)) throw e;
+            }
+          }
+          return bc.createCart(lineItems);
+        }, `${name ?? 'Item'} added to your shopping bag`);
+        if (ok) triggerFlyAnimation('cart', sourceEl, image);
+        return ok;
+      },
+
+      updateQty: (line, qty) =>
+        runCart(() =>
+          bc.updateCartLineItem(cartId, line.lineId, {
+            quantity: qty,
+            productEntityId: line.productId,
+            variantEntityId: line.variantId,
+            selectedOptions: bc.selectedOptionsToInput(line.selectedOptions),
+          }),
+        ),
+
+      removeLine: (line) => runCart(() => bc.deleteCartLineItem(cartId, line.lineId)),
+
+      /** Sends the shopper to BigCommerce's secure hosted checkout. */
+      checkout: async () => {
+        setCartBusy(true);
+        try {
+          const url = await bc.getCheckoutUrl(cartId);
+          window.location.assign(url);
+        } catch (e) {
+          notify(e.message || 'Could not start checkout.', undefined, 'error');
+          setCartBusy(false);
+        }
+      },
+
+      // ---- customer account (BigCommerce)
+      login: async (email, password) => {
+        const result = await bc.login(email, password, cartId);
+        setCustomer(result.customer);
+        if (result.cartId) {
+          setCartId(result.cartId);
+          setCart(await bc.getCart(result.cartId));
+        }
+        return result.customer;
+      },
+      register: async (details) => {
+        await bc.registerCustomer(details);
+        const result = await bc.login(details.email, details.password, cartId);
+        setCustomer(result.customer);
+        return result.customer;
+      },
+      logout: async () => {
+        await bc.logout().catch(() => {});
+        setCustomer(null);
+        setCart(null);
+        setCartId(null);
+      },
+    };
+  }, [
+    local,
+    cart,
+    cartId,
+    cartLoading,
+    cartBusy,
+    customer,
+    toasts,
+    notify,
+    dismissToast,
+    wishlistBump,
+    cartBump,
+    triggerBump,
+    flyEvents,
+    removeFlyEvent,
+    quickViewProduct,
+    wishlistIds,
+    wishlistLoading,
+    wishlistPending,
+    toggleWishlist,
+    runCart,
+    setCartId,
+    triggerFlyAnimation,
+  ]);
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore must be used inside <StoreProvider>');
+  return ctx;
+}

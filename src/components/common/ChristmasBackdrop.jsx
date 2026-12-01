@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 // =====================================================
 // OPTION A — "Realistic Pine Garland"
@@ -202,7 +202,7 @@ export function ChristmasBackdrop({ children, className = '', as: Tag = 'section
 
   return (
     <Tag
-      className={`relative isolate overflow-hidden ${className}`}
+      className={`ltf xbg-section ${className}`}
       style={{
         background: `
           radial-gradient(circle at 8% 45%, rgba(196,70,70,0.06), transparent 32%),
@@ -212,7 +212,7 @@ export function ChristmasBackdrop({ children, className = '', as: Tag = 'section
       }}
     >
       {/* snowfall (behind content) */}
-      <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      <div aria-hidden="true" className="xbg-snowlayer">
         {FLAKES.map((s) => (
           <span
             key={s.id}
@@ -234,16 +234,16 @@ export function ChristmasBackdrop({ children, className = '', as: Tag = 'section
       {/* garland + twinkling bulbs */}
       <div
         aria-hidden="true"
-        className="absolute top-0 left-0 right-0 z-[1] pointer-events-none"
+        className="xbg-layer"
         style={tileLayer(GARLAND, { filter: 'drop-shadow(0 4px 4px rgba(50,35,20,0.22))' })}
       />
-      <div aria-hidden="true" className="xbg-glow-a absolute top-0 left-0 right-0 z-[1] pointer-events-none" style={tileLayer(GLOW_A)} />
-      <div aria-hidden="true" className="xbg-glow-b absolute top-0 left-0 right-0 z-[1] pointer-events-none" style={tileLayer(GLOW_B)} />
+      <div aria-hidden="true" className="xbg-glow-a xbg-layer" style={tileLayer(GLOW_A)} />
+      <div aria-hidden="true" className="xbg-glow-b xbg-layer" style={tileLayer(GLOW_B)} />
 
       {/* thin gold line */}
       <div
         aria-hidden="true"
-        className="absolute bottom-0 left-0 right-0 h-[2px] pointer-events-none"
+        className="xbg-goldline"
         style={{
           background: 'linear-gradient(90deg, transparent 0%, #D9B25A 20%, #F3D98B 50%, #D9B25A 80%, transparent 100%)',
           opacity: 0.75,
@@ -251,7 +251,7 @@ export function ChristmasBackdrop({ children, className = '', as: Tag = 'section
       />
 
       {/* content: top padding clears the garland */}
-      <div className="relative z-[2] pt-[100px] pb-10 sm:pb-14">{children}</div>
+      <div className="xbg-content">{children}</div>
     </Tag>
   );
 }

@@ -1,9 +1,13 @@
-
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Flower2 } from 'lucide-react';
 
+/**
+ * Image with the original site's fallback (flower icon + label) when there is no image or it fails.
+ * `webp` = optional WebP copy, served through <picture> with `src` as the fallback.
+ */
 export function SafeImage({
   src,
+  webp,
   alt = '',
   className = '',
   wrapperClassName = '',
@@ -19,17 +23,13 @@ export function SafeImage({
     setFailed(false);
   }, [src]);
 
-  const handleImageLoad = async (event) => {
+  const handleLoad = async (event) => {
     const image = event.currentTarget;
-
     try {
-      if (image.decode) {
-        await image.decode();
-      }
-    } catch (error) {
-      console.warn('Image decoding issue:', error);
+      if (image.decode) await image.decode();
+    } catch {
+      // decoding can fail for already-displayed images; the image still shows
     }
-
     onLoad?.();
   };
 
@@ -40,31 +40,38 @@ export function SafeImage({
 
   if (!src || failed) {
     return (
-      <div
-        className={`flex flex-col items-center justify-center bg-[#FAF7F2] text-[#5A6216] p-6 text-center ${wrapperClassName}`}
-      >
-        <Flower2 className="w-8 h-8 opacity-60 mb-2" />
-        <span className="text-xs font-medium text-[#646865]">
-          {alt || "Let's Talk Flowers"}
-        </span>
+      <div className={`ltf-safeimg-fallback ${wrapperClassName}`}>
+        <Flower2 className="ltf-safeimg-icon" />
+        <span>{alt || "Let's Talk Flowers"}</span>
       </div>
     );
   }
 
+  const img = (
+    <img
+      src={src}
+      alt={alt}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      decoding="async"
+      style={imgStyle}
+      onLoad={handleLoad}
+      onError={handleError}
+      referrerPolicy="no-referrer"
+      className={`ltf-safeimg-img ${className}`}
+    />
+  );
+
   return (
-    <div className={`overflow-hidden bg-[#FAF7F2] ${wrapperClassName}`}>
-      <img
-        src={src}
-        alt={alt}
-        loading={loading}
-        fetchPriority={fetchPriority}
-        decoding="async"
-        style={imgStyle}
-        onLoad={handleImageLoad}
-        onError={handleError}
-        referrerPolicy="no-referrer"
-        className={`w-full h-full object-cover ${className}`}
-      />
+    <div className={`ltf-safeimg ${wrapperClassName}`}>
+      {webp ? (
+        <picture>
+          <source srcSet={webp} type="image/webp" />
+          {img}
+        </picture>
+      ) : (
+        img
+      )}
     </div>
   );
 }
