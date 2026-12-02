@@ -71,6 +71,7 @@ function summarize(cart) {
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 const StoreContext = createContext(null);
+const StoreEffectsContext = createContext(null);
 
 export function StoreProvider({ children }) {
   const [local, setLocal] = useState(loadLocal);
@@ -234,6 +235,12 @@ export function StoreProvider({ children }) {
         return adding;
       }
 
+      // Signed in, account wishlist still loading: wait, otherwise a second wishlist could be created.
+      if (wishlistLoading || !accountWishlist) {
+        notify('Your wishlist is still loading — please try again in a moment.');
+        return null;
+      }
+
       // Signed in: BigCommerce account wishlist (optimistic, rolled back on failure).
       const before = accountWishlist;
       setWishlistPending((p) => [...p, id]);
@@ -267,7 +274,7 @@ export function StoreProvider({ children }) {
         setWishlistPending((p) => p.filter((x) => x !== id));
       }
     },
-    [customer, accountWishlist, wishlistIds, wishlistPending, notify, triggerFlyAnimation],
+    [customer, accountWishlist, wishlistIds, wishlistPending, wishlistLoading, notify, triggerFlyAnimation],
   );
 
   // ---------------------------------------------------------------- cart
@@ -307,8 +314,7 @@ export function StoreProvider({ children }) {
       cartBusy,
       customer,
 
-      // toasts
-      toasts,
+      // toasts (the list itself is in StoreEffectsContext, see useStoreEffects)
       notify,
       dismissToast,
 
@@ -318,7 +324,6 @@ export function StoreProvider({ children }) {
       wishlistBump,
       cartBump,
       triggerBump,
-      flyEvents,
       removeFlyEvent,
 
       // quick view
@@ -344,7 +349,12 @@ export function StoreProvider({ children }) {
               return await bc.addCartLineItems(cartId, lineItems);
             } catch (e) {
               // Saved cart no longer exists (expired / already checked out) → start a new one.
-              if (!/not found|does not exist|invalid cart/i.test(e.message)) throw e;
+              // Don't rely only on the error wording: ask BigCommerce whether the cart still exists
+              // (getCart returns null for a missing cart; a network failure keeps the original error).
+              const gone =
+                /not found|does not exist|invalid cart/i.test(e.message) ||
+                (await bc.getCart(cartId).catch(() => undefined)) === null;
+              if (!gone) throw e;
             }
           }
           return bc.createCart(lineItems);
@@ -391,6 +401,11 @@ export function StoreProvider({ children }) {
         await bc.registerCustomer(details);
         const result = await bc.login(details.email, details.password, cartId);
         setCustomer(result.customer);
+        // Same as login: BigCommerce merges the guest bag into the new account's cart.
+        if (result.cartId) {
+          setCartId(result.cartId);
+          setCart(await bc.getCart(result.cartId));
+        }
         return result.customer;
       },
       logout: async () => {
@@ -407,13 +422,11 @@ export function StoreProvider({ children }) {
     cartLoading,
     cartBusy,
     customer,
-    toasts,
     notify,
     dismissToast,
     wishlistBump,
     cartBump,
     triggerBump,
-    flyEvents,
     removeFlyEvent,
     quickViewProduct,
     wishlistIds,
@@ -425,11 +438,29 @@ export function StoreProvider({ children }) {
     triggerFlyAnimation,
   ]);
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  // Short-lived UI effects (toasts, fly-to-icon particles) change often; keeping them in their own
+  // context means a toast doesn't re-render every component that uses the store.
+  const effects = useMemo(
+    () => ({ toasts, dismissToast, flyEvents, removeFlyEvent, triggerBump }),
+    [toasts, dismissToast, flyEvents, removeFlyEvent, triggerBump],
+  );
+
+  return (
+    <StoreContext.Provider value={value}>
+      <StoreEffectsContext.Provider value={effects}>{children}</StoreEffectsContext.Provider>
+    </StoreContext.Provider>
+  );
 }
 
 export function useStore() {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error('useStore must be used inside <StoreProvider>');
+  return ctx;
+}
+
+/** Toast list and fly-to-icon events (used by ToastContainer and FlyToIconOverlay). */
+export function useStoreEffects() {
+  const ctx = useContext(StoreEffectsContext);
+  if (!ctx) throw new Error('useStoreEffects must be used inside <StoreProvider>');
   return ctx;
 }

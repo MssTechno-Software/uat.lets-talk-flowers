@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Briefcase, ChevronDown, Heart, MapPin, Phone, User, X } from 'lucide-react';
+import { Briefcase, ChevronDown, Heart, MapPin, Phone, Sparkles, User, X } from 'lucide-react';
 import { MAIN_NAV_ITEMS } from '../../data/navigation.js';
 import { BUSINESS_INFO } from '../../data/site.js';
 import { useStore } from '../../store/StoreContext.jsx';

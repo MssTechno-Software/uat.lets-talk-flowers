@@ -54,7 +54,14 @@ export function ScrollToTop() {
 
 export function PageTitle({ title }) {
   useEffect(() => {
-    document.title = title ? `${title} | Let's Talk Flowers` : "Let's Talk Flowers";
+    const brand = "Let's Talk Flowers";
+
+    document.title = title
+      ? title.includes(brand)
+        ? title
+        : `${title} | ${brand}`
+      : brand;
   }, [title]);
+
   return null;
 }

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, ChevronRight, Flower2, Heart, RefreshCw, X } from 'lucide-react';
-import { useStore } from '../../store/StoreContext.jsx';
+import { useStoreEffects } from '../../store/StoreContext.jsx';
 
 // Breadcrumbs, headings, empty / error states and toasts from the original site.
 
@@ -76,7 +76,7 @@ export function ErrorState({ onRetry, message }) {
 }
 
 export function ToastContainer() {
-  const { toasts, dismissToast } = useStore();
+  const { toasts, dismissToast } = useStoreEffects();
   if (!toasts.length) return null;
 
   return (

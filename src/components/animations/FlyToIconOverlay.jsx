@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Heart, ShoppingBag } from 'lucide-react';
-import { useStore } from '../../store/StoreContext.jsx';
+import { useStoreEffects } from '../../store/StoreContext.jsx';
 
 /**
  * Fly-to-icon animation from the original site (exact timings and easing):
@@ -101,7 +101,7 @@ function FlyingParticle({ event, onDone }) {
 }
 
 export function FlyToIconOverlay() {
-  const { flyEvents, removeFlyEvent, triggerBump } = useStore();
+  const { flyEvents, removeFlyEvent, triggerBump } = useStoreEffects();
   const doneIdsRef = useRef(new Set());
 
   const handleDone = (id, type) => {

@@ -2,8 +2,9 @@
 // Each has a WebP copy (same size and crop) for browsers that support it; the original file is the fallback.
 // Product and category photos are NOT here — they always come from BigCommerce.
 
-import logoPng from '../assets/images/brand/lets-talk-flowers-logo.png';
-import logoWebp from '../assets/images/brand/lets-talk-flowers-logo.webp';
+// 900x300 copies of the 2172x724 master (3x its largest on-screen size); originals kept in the repo.
+import logoPng from '../assets/images/brand/lets-talk-flowers-logo-900.png';
+import logoWebp from '../assets/images/brand/lets-talk-flowers-logo-900.webp';
 import weddingHinduMandapJpg from '../assets/images/brand/wedding-hindu-mandap.jpg';
 import weddingHinduMandapWebp from '../assets/images/brand/wedding-hindu-mandap.webp';
 import weddingMuslimNikahJpg from '../assets/images/brand/wedding-muslim-nikah.jpg';

@@ -3,6 +3,19 @@ import { CheckCircle2, Info, Loader2, Sparkles } from 'lucide-react';
 import { submitQuoteRequest } from '../../api/bigcommerce.js';
 import { BUSINESS_INFO } from '../../data/site.js';
 import { isEmail } from '../../utils/format.js';
+import { Dropdown } from '../common/Dropdown.jsx';
+
+// Same options, order and values as the original <select>s (value = option text).
+const toOptions = (labels) => labels.map((label) => ({ value: label, label }));
+const EVENT_TYPE_OPTIONS = toOptions([
+  'Wedding / Engagement',
+  'Hindu Wedding Mandap & Garlands',
+  'Muslim Nikah / Walima Decor',
+  'Corporate Christmas & Holiday Gifting',
+  'Sympathy / Funeral Tribute',
+  'Custom Bouquet Request',
+]);
+const BUDGET_OPTIONS = toOptions(['Under $500 CAD', '$500 – $1,500 CAD', '$1,500 – $5,000 CAD', '$5,000+ CAD (Full Event)']);
 
 /**
  * Custom quote form (original design). Submitting sends the request through BigCommerce's
@@ -110,14 +123,13 @@ export function QuoteForm({ compact = false }) {
           <label className="qf-label" htmlFor="qf-type">
             Event / Service
           </label>
-          <select id="qf-type" value={form.eventType} onChange={set('eventType')} className="qf-input is-select">
-            <option>Wedding / Engagement</option>
-            <option>Hindu Wedding Mandap &amp; Garlands</option>
-            <option>Muslim Nikah / Walima Decor</option>
-            <option>Corporate Christmas &amp; Holiday Gifting</option>
-            <option>Sympathy / Funeral Tribute</option>
-            <option>Custom Bouquet Request</option>
-          </select>
+          <Dropdown
+            id="qf-type"
+            value={form.eventType}
+            onChange={set('eventType')}
+            className="qf-input is-select"
+            options={EVENT_TYPE_OPTIONS}
+          />
         </div>
         <div>
           <label className="qf-label" htmlFor="qf-date">
@@ -129,12 +141,13 @@ export function QuoteForm({ compact = false }) {
           <label className="qf-label" htmlFor="qf-budget">
             Estimated Budget
           </label>
-          <select id="qf-budget" value={form.budget} onChange={set('budget')} className="qf-input is-select">
-            <option>Under $500 CAD</option>
-            <option>$500 – $1,500 CAD</option>
-            <option>$1,500 – $5,000 CAD</option>
-            <option>$5,000+ CAD (Full Event)</option>
-          </select>
+          <Dropdown
+            id="qf-budget"
+            value={form.budget}
+            onChange={set('budget')}
+            className="qf-input is-select"
+            options={BUDGET_OPTIONS}
+          />
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import { Calendar } from 'lucide-react';
 import { isoDateFromToday } from '../../utils/format.js';
+import { Dropdown } from '../common/Dropdown.jsx';
 
 // BigCommerce product options (choice, checkbox, date, text, number), styled like the original
 // site's size picker, delivery-date field and card-message box. Used by Quick View and the product page.
@@ -83,14 +84,16 @@ function OptionField({ option: o, value, onChange, error, compact }) {
         return (
           <div>
             <Label option={o} htmlFor={id} />
-            <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="po-input">
-              {!o.required && <option value="">None</option>}
-              {o.values.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
+            <Dropdown
+              id={id}
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              className="po-input"
+              options={[
+                ...(!o.required ? [{ value: '', label: 'None' }] : []),
+                ...o.values.map((v) => ({ value: v.id, label: v.label })),
+              ]}
+            />
             {err}
           </div>
         );

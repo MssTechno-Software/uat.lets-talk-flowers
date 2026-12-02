@@ -11,6 +11,7 @@ import {
 } from '../api/catalog.js';
 import { PageTitle } from '../components/Common.jsx';
 import { ChristmasBackdrop } from '../components/common/ChristmasBackdrop.jsx';
+import { DeliveryPartners, SocialConnect } from '../components/contact/DeliveryShowcase.jsx';
 import { SafeImage } from '../components/common/SafeImage.jsx';
 import { ProductGridSkeleton } from '../components/common/SkeletonLoader.jsx';
 import { EmptyState, ErrorState } from '../components/common/StateFeedback.jsx';
@@ -463,8 +464,13 @@ function HomePageContent() {
     `,
       }}
     >
-      <PageTitle title={isChristmasTheme ? 'Toronto Floral Boutique · Christmas & Fresh Bouquets' : 'Toronto Floral Boutique · Fresh Flower Bouquets'} />
-
+      <PageTitle
+        title={
+          isChristmasTheme
+            ? "Let's Talk Flowers | Christmas Flowers in Toronto, Canada"
+            : "Let's Talk Flowers | Fresh Flowers & Bouquets in Toronto, Canada"
+        }
+      />
       {/* 1. HERO */}
       <HeroCarousel />
 
@@ -869,6 +875,29 @@ function HomePageContent() {
           </div>
         </div>
       </section>
+
+      {/* 10. DELIVERY PARTNERS ANIMATION + SOCIAL — the same shared components as the Contact Us page.
+          `.contact-page` supplies their design tokens and reduced-motion handling. */}
+      <div className="contact-page home-connect">
+        {/* Decorative layer: soft glows + drifting petals (homepage theme, see ltf-home.css). */}
+        <div className="home-connect-deco" aria-hidden="true">
+          <span className="home-connect-glow is-a" />
+          <span className="home-connect-glow is-b" />
+          <span className="home-connect-glow is-c" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <span key={i} className={`home-connect-petal is-${i + 1}`} />
+          ))}
+        </div>
+        <div className="contact-page-wrap home-connect-inner">
+          <DeliveryPartners />
+          <SocialConnect
+            eyebrow="LET'S STAY CONNECTED"
+            title="Follow the Flowers"
+            text="Fresh blooms, thoughtful gifts, and little moments of joy."
+            withYouTube
+          />
+        </div>
+      </div>
 
       {/* NEWSLETTER */}
       <NewsletterSection />

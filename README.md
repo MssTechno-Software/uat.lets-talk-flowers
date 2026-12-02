@@ -33,14 +33,33 @@ browser ──POST /api/graphql──▶ proxy (adds the token) ──▶ BigCom
 - **Production:** `server/graphqlProxy.js`, a dependency-free handler (standard `Request` → `Response`). It only
   accepts JSON POSTs up to 100 KB, forwards only the headers BigCommerce needs (a browser `Origin` would make
   BigCommerce reject the private token) and passes on the signed-in customer's own session token.
+  It also only forwards the site's own GraphQL operations (`ALLOWED_OPERATIONS` — **add a new operation's name
+  there when you add one**; `npm test` fails if you forget), refuses introspection, and rate-limits sign-in,
+  sign-up, newsletter and quote requests per IP. Those limits are per server instance, so also enable your
+  host's rate limiting / firewall for `/api/graphql` (e.g. Vercel Firewall).
 
-Never move the token into browser code or into a `VITE_` variable.
+Never move the token into browser code or into a `VITE_` variable, and never commit `.env*` or `.bigcommerce/`
+(both are git-ignored). If a token was ever committed, rotate it in BigCommerce — removing the file from git
+does not remove it from the repository history.
+
+### Checks before deploying
+
+```
+npm run verify   # check:jsx + test + build
+```
+
+- `npm run check:jsx` — fails if a JSX component is used without being imported (which would blank the page
+  at runtime and is not caught by the build).
+- `npm test` — tests the production GraphQL proxy (allowlist, rate limits, forwarding). No network calls.
 
 ### Deploying
 
 **Vercel** (ready to use): `api/graphql.js` is served at `/api/graphql`, and `vercel.json` sends every other path
 to the app. Add `BIGCOMMERCE_STORE_HASH`, `BIGCOMMERCE_CHANNEL_ID` and `BIGCOMMERCE_STOREFRONT_TOKEN` under
 Project › Settings › Environment Variables. Build command `npm run build`, output directory `dist`.
+`vercel.json` also sets the security headers (Content-Security-Policy, HSTS, frame and referrer policies) and
+long-term caching for the hashed files in `/assets`. If the site starts loading anything from a new external
+domain (fonts, scripts, an embed, an API), add that domain to the Content-Security-Policy or it will be blocked.
 
 **Other hosts:** call `handleGraphqlProxy(request, env)` from a function mounted at `/api/graphql` and rewrite all
 other unknown paths to `/index.html`. For example:

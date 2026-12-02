@@ -6,6 +6,7 @@ import { addressFromLocation, locationFromAddress } from '../../store/useDeliver
 import { formatPrice } from '../../utils/format.js';
 import { getCurrentPosition, reverseGeocode } from '../../utils/geolocation.js';
 import { formatCanadianPostalInput, validateCanadianPostalCode } from '../../utils/postal.js';
+import { Dropdown } from '../common/Dropdown.jsx';
 import '../../styles/delivery.css';
 
 // Delivery address step on the shopping bag page: GPS or manual address, postal-code validation,
@@ -303,39 +304,33 @@ export function DeliveryCheck({ delivery }) {
             )}
             {!known('countryCode') && (
 <Field label="Country" id="dlv-country" error={errors.countryCode}>
-              <select
+              <Dropdown
                 id="dlv-country"
                 className={`dlv-input${errors.countryCode ? ' is-error' : ''}`}
                 value={form.countryCode}
                 onChange={(e) => update('countryCode', e.target.value)}
                 autoComplete="shipping country"
-              >
-                {!country && <option value="">Choose a country</option>}
-                {countryList.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  ...(!country ? [{ value: '', label: 'Choose a country' }] : []),
+                  ...countryList.map((c) => ({ value: c.code, label: c.name })),
+                ]}
+              />
             </Field>
             )}
             {!known('stateOrProvinceCode') && (
 <Field label="Province / State" id="dlv-state" error={errors.stateOrProvinceCode}>
               {states.length > 0 ? (
-                <select
+                <Dropdown
                   id="dlv-state"
                   className={`dlv-input${errors.stateOrProvinceCode ? ' is-error' : ''}`}
                   value={form.stateOrProvinceCode}
                   onChange={(e) => update('stateOrProvinceCode', e.target.value)}
                   autoComplete="shipping address-level1"
-                >
-                  <option value="">Choose…</option>
-                  {states.map((s) => (
-                    <option key={s.abbreviation || s.name} value={s.abbreviation}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: '', label: 'Choose…' },
+                    ...states.map((s) => ({ value: s.abbreviation, label: s.name })),
+                  ]}
+                />
               ) : (
                 <input
                   id="dlv-state"

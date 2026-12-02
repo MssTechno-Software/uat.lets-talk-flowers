@@ -3,6 +3,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Info, Loader2 } from 'lucide-rea
 import { subscribeNewsletter } from '../../api/bigcommerce.js';
 import { MEDIA } from '../../data/media.js';
 import { isEmail } from '../../utils/format.js';
+import { markNewsletterSubscribed } from '../../utils/newsletter.js';
 import { BrandLogo } from '../common/BrandLogo.jsx';
 import { SafeImage } from '../common/SafeImage.jsx';
 
@@ -10,7 +11,7 @@ import { SafeImage } from '../common/SafeImage.jsx';
 // newsletter.subscribe mutation via subscribeNewsletter(); success is shown only when
 // BigCommerce returns no errors.
 
-const MESSAGES = {
+export const MESSAGES = {
   success: 'Thank you for subscribing! Look out for a little bloom in your inbox soon.',
   already: 'This email is already subscribed to the Let’s Talk Flowers newsletter.',
   invalid: 'Please enter a valid email address (e.g. you@example.com).',
@@ -62,6 +63,7 @@ export function NewsletterSection() {
     setMessage(null);
     try {
       const result = await subscribeNewsletter(value);
+      markNewsletterSubscribed(); // confirmed by BigCommerce (new or existing subscriber)
       if (result.alreadySubscribed) {
         // BigCommerce returned an "already subscribed" error: not a new subscription.
         setMessage({ kind: 'info', text: MESSAGES.already });

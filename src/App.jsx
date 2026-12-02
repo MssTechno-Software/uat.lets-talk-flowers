@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { FlyToIconOverlay } from './components/animations/FlyToIconOverlay.jsx';
 import { ScrollToTop } from './components/Common.jsx';
+import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
 import { PageLoader } from './components/common/SkeletonLoader.jsx';
 import { ToastContainer } from './components/common/StateFeedback.jsx';
+import { NewsletterPopup } from './components/forms/NewsletterPopup.jsx';
 import { SiteFooter } from './components/layout/SiteFooter.jsx';
 import { SiteHeader } from './components/layout/SiteHeader.jsx';
 import { ProductQuickViewModal } from './components/shop/ProductQuickViewModal.jsx';
@@ -50,6 +52,7 @@ function useInitialBoot() {
 
 export default function App() {
   const booting = useInitialBoot();
+  const { pathname } = useLocation();
 
   return (
     <div className="ltf-app">
@@ -58,6 +61,8 @@ export default function App() {
       <a href="#main" className="skip-link">Skip to content</a>
       <SiteHeader />
       <main id="main" className="ltf-main">
+        {/* A crash in one page shows an error panel instead of a blank site; resets on navigation. */}
+        <ErrorBoundary resetKey={pathname}>
         <Suspense
           fallback={
             <div className="ltf-page-fallback">
@@ -88,6 +93,7 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
       <SiteFooter />
 
@@ -95,6 +101,7 @@ export default function App() {
       <ProductQuickViewModal />
       <FlyToIconOverlay />
       <ToastContainer />
+      <NewsletterPopup />
     </div>
   );
 }

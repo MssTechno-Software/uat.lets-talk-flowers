@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# BigCommerce CLI project config (contains an access token) - never commit
+.bigcommerce/

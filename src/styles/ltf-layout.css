@@ -182,6 +182,40 @@
   .ltf-nav-giftcards { display: inline-flex; }
 }
 
+/* ---------- Mobile / tablet header (below lg only; desktop untouched) ----------
+   Left: hamburger + logo. Right: Search, Wishlist, Account, Bag.
+   Contact Us stays reachable from the mobile menu (Contact & Visit Us + phone). */
+@media (max-width: 1023px) {
+  .ltf-header-actions .ltf-contact-btn { display: none; }
+  .ltf-header-actions .ltf-icon-account { display: flex; }
+  .ltf-header-actions .ltf-icon-search { order: 1; }
+  .ltf-header-actions .ltf-icon-wishlist { order: 2; }
+  .ltf-header-actions .ltf-icon-account { order: 3; }
+  .ltf-header-actions .ltf-icon-cart { order: 4; }
+  .ltf-header-actions .ltf-icon-btn svg { width: 19px; height: 19px; }
+}
+@media (max-width: 767px) {
+  .ltf-header-top { padding: 0 12px; }
+  .ltf-header-row { min-height: 64px; gap: 8px; }
+  .ltf-header-left { gap: 4px; flex-shrink: 1; }
+  .ltf-menu-btn { margin-left: -6px; height: 38px; width: 38px; }
+  .ltf-header .ltf-header-logo .ltf-logo .ltf-logo-img {
+    width: clamp(96px, 32vw, 132px);
+    height: auto;
+    aspect-ratio: 2172 / 724;
+  }
+  .ltf-header-actions { gap: 6px; }
+  .ltf-header-actions .ltf-icon-btn { height: 36px; width: 36px; }
+  .ltf-header-actions .ltf-icon-btn svg { width: 18px; height: 18px; }
+  .ltf-header-actions .ltf-icon-badge { height: 17px; min-width: 17px; font-size: 9.5px; }
+}
+@media (max-width: 374px) {
+  .ltf-header-top { padding: 0 8px; }
+  .ltf-header-actions { gap: 4px; }
+  .ltf-header-actions .ltf-icon-btn { height: 34px; width: 34px; }
+  .ltf-header-actions .ltf-icon-btn svg { width: 17px; height: 17px; }
+}
+
 /* ============================ MEGA MENU ============================ */
 .ltf-mega { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 40; }
 .ltf-mega-bridge { height: 12px; width: 100%; }

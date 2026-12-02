@@ -1179,3 +1179,318 @@
   .nl-card.is-visible .nl-media:hover .ltf-safeimg-img { transform: none; }
   .nl-spin { animation-duration: 2s; }
 }
+
+/* ---------------- Newsletter popup (global, timed — see NewsletterPopup.jsx) ----------------
+   Reuses .nl-kicker / .nl-rule / .nl-form / .nl-input / .nl-btn / .nl-msg / .nl-note above. */
+.nlp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(31, 36, 33, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: nlpFade 400ms ease both;
+}
+.nlp-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(244, 214, 214, 0.32) 0%, rgba(244, 214, 214, 0) 60%),
+    linear-gradient(180deg, #fffdf8 0%, #f8f1e6 100%);
+  border: 1px solid #eadfd2;
+  border-radius: 24px;
+  box-shadow: 0 30px 80px rgba(60, 45, 30, 0.28), 0 2px 8px rgba(60, 45, 30, 0.08);
+  animation: nlpRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nlp-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid #e6dccf;
+  color: #1f2421;
+  box-shadow: 0 4px 12px rgba(60, 45, 30, 0.12);
+  transition: background-color 200ms var(--ltf-ease), transform 200ms var(--ltf-ease);
+}
+.nlp-close:hover { background: #ffffff; transform: rotate(90deg); }
+.nlp-close:focus-visible { outline: 2px solid #b0656f; outline-offset: 2px; }
+
+.nlp-media { position: relative; height: 170px; overflow: hidden; background: #f3ece2; }
+.nlp-media-img { position: absolute; inset: 0; }
+.nlp-media-img picture { display: block; }
+.nlp-media-img .ltf-safeimg-img { object-position: center 40%; animation: nlpZoom 1600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.nlp-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(248, 241, 230, 0) 55%, rgba(248, 241, 230, 0.55) 100%);
+  pointer-events: none;
+}
+
+.nlp-content { padding: 26px 22px 26px; display: flex; flex-direction: column; align-items: flex-start; }
+.nlp-title {
+  margin-top: 10px;
+  font-family: var(--ltf-font-serif);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: 600;
+  color: #1f2421;
+  letter-spacing: -0.01em;
+}
+.nlp-title em {
+  font-family: var(--ltf-font-script);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.3em;
+  line-height: 0.8;
+  color: #b0656f;
+  padding: 0 2px;
+}
+.nlp-content .nl-rule { margin-top: 14px; }
+.nlp-text { margin-top: 14px; font-size: 14.5px; line-height: 1.65; color: #525654; }
+.nlp-form { margin-top: 20px; max-width: none; }
+.nlp-content .nl-msg { max-width: none; }
+.nlp-content .nl-note { margin-top: 14px; }
+.nlp-done {
+  margin-top: 16px;
+  height: 46px;
+  padding: 0 26px;
+  border-radius: 9999px;
+  border: 1px solid #5a6216;
+  color: #4b5210;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: background-color 200ms var(--ltf-ease), color 200ms var(--ltf-ease);
+}
+.nlp-done:hover { background: #5a6216; color: #ffffff; }
+.nlp-done:focus-visible { outline: 2px solid #b0656f; outline-offset: 3px; }
+
+@keyframes nlpFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nlpRise { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes nlpZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+
+/* The shared .nl-form switches to a row at 640px; keep it stacked in the narrow popup. */
+@media (min-width: 640px) {
+  .nlp-form { flex-direction: column; }
+  .nlp-content { padding: 32px 32px 30px; }
+  .nlp-title { font-size: 36px; }
+  .nlp-media { height: 200px; }
+}
+@media (min-width: 768px) {
+  .nlp-dialog { max-width: 820px; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  .nlp-media { height: auto; min-height: 460px; }
+  .nlp-media::after { background: linear-gradient(90deg, rgba(248, 241, 230, 0) 70%, rgba(248, 241, 230, 0.45) 100%); }
+  .nlp-content { justify-content: center; padding: 48px 44px; }
+  .nlp-title { font-size: 42px; }
+  .nlp-form { flex-direction: row; }
+  .ltf .nlp-form .nl-input { flex: 1 1 0%; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nlp-backdrop,
+  .nlp-dialog,
+  .nlp-media-img .ltf-safeimg-img { animation: none; }
+  .nlp-close:hover { transform: none; }
+}
+
+/* ---------------- Homepage: delivery animation + "Follow the Flowers" (.home-connect) ----------------
+   Theme layer for the shared Contact components on the homepage only. Every rule is scoped to
+   .home-connect, so the Contact Us page is unaffected. Reduced motion is handled by the
+   `.contact-page` rule in contact.css plus the block at the end. */
+.contact-page.home-connect {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 12px 0 32px;
+  /* white (gift section above) -> ivory -> the newsletter's #faf7f2 below */
+  background: linear-gradient(180deg, #ffffff 0%, #fcf9f4 160px, #f8f2e8 55%, #faf7f2 100%);
+}
+.home-connect-inner { position: relative; z-index: 1; }
+
+/* decorative layer */
+.home-connect-deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.home-connect-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.75;
+  animation: homeConnectDrift 22s ease-in-out infinite alternate;
+}
+.home-connect-glow.is-a { top: 4%; left: -8%; width: 420px; height: 420px; background: rgba(232, 180, 184, 0.32); }
+.home-connect-glow.is-b { top: 38%; right: -10%; width: 480px; height: 480px; background: rgba(217, 191, 140, 0.26); animation-delay: -7s; }
+.home-connect-glow.is-c { bottom: -6%; left: 30%; width: 380px; height: 380px; background: rgba(168, 184, 140, 0.2); animation-delay: -14s; }
+
+.home-connect-petal {
+  position: absolute;
+  width: 14px;
+  height: 20px;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #f6d2d6 0%, #e8a9b1 100%);
+  opacity: 0.45;
+  box-shadow: 0 2px 6px rgba(184, 95, 115, 0.15);
+  animation: homeConnectPetal 16s ease-in-out infinite;
+}
+.home-connect-petal.is-1 { top: 6%;  left: 6%;  animation-duration: 17s; }
+.home-connect-petal.is-2 { top: 18%; left: 91%; animation-duration: 21s; animation-delay: -4s; transform: scale(0.8); }
+.home-connect-petal.is-3 { top: 34%; left: 3%;  animation-duration: 19s; animation-delay: -9s; background: linear-gradient(135deg, #f3e3c3, #d9bf8c); }
+.home-connect-petal.is-4 { top: 47%; left: 95%; animation-duration: 23s; animation-delay: -2s; }
+.home-connect-petal.is-5 { top: 63%; left: 8%;  animation-duration: 18s; animation-delay: -12s; transform: scale(1.2); }
+.home-connect-petal.is-6 { top: 72%; left: 88%; animation-duration: 20s; animation-delay: -6s; background: linear-gradient(135deg, #f3e3c3, #d9bf8c); }
+.home-connect-petal.is-7 { top: 86%; left: 18%; animation-duration: 22s; animation-delay: -15s; }
+.home-connect-petal.is-8 { top: 90%; left: 76%; animation-duration: 18s; animation-delay: -10s; transform: scale(0.7); }
+
+@keyframes homeConnectDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(40px, -30px, 0) scale(1.12); }
+}
+@keyframes homeConnectPetal {
+  0%   { translate: 0 0;        rotate: 0deg;   opacity: 0.25; }
+  25%  { translate: 18px 26px;  rotate: 40deg;  opacity: 0.55; }
+  50%  { translate: -10px 52px; rotate: 95deg;  opacity: 0.45; }
+  75%  { translate: 14px 30px;  rotate: 150deg; opacity: 0.55; }
+  100% { translate: 0 0;        rotate: 200deg; opacity: 0.25; }
+}
+
+/* headings: twinkling sparkle + champagne flourish */
+.home-connect .contact-eyebrow svg { animation: homeConnectTwinkle 2.8s ease-in-out infinite; }
+@keyframes homeConnectTwinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50%      { transform: scale(1.25) rotate(18deg); opacity: 0.6; }
+}
+.home-connect .contact-centered-heading h2::after,
+.home-connect .contact-social-section h2::after {
+  content: '';
+  display: block;
+  width: 84px;
+  height: 2px;
+  margin: 16px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #e8b4b8 30%, #d9bf8c 70%, transparent);
+}
+
+/* delivery panel: ivory card in the homepage palette */
+.home-connect .contact-partners-section {
+  border: 1px solid #efe3d4;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(232, 180, 184, 0.2), transparent 40%),
+    radial-gradient(circle at 90% 92%, rgba(217, 191, 140, 0.18), transparent 42%),
+    linear-gradient(180deg, rgba(255, 253, 249, 0.94), rgba(250, 243, 233, 0.94));
+  box-shadow: 0 24px 60px rgba(120, 90, 60, 0.08), inset 0 1px 0 #ffffff;
+}
+
+/* social panel: blush/champagne card with a floral ornament on its top edge */
+.home-connect .contact-social-section {
+  position: relative;
+  margin-top: 44px;
+  padding: 64px 36px 58px;
+  border: 1px solid #efe3d4;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 86% 0%, rgba(232, 180, 184, 0.24), transparent 45%),
+    radial-gradient(circle at 8% 100%, rgba(217, 191, 140, 0.2), transparent 45%),
+    linear-gradient(180deg, #fffaf6 0%, #fbf3ea 100%);
+  box-shadow: 0 24px 60px rgba(120, 90, 60, 0.07), inset 0 1px 0 #ffffff;
+}
+.home-connect .contact-social-section::before {
+  content: '\273F';
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #efe3d4;
+  border-radius: 9999px;
+  background: #fffaf6;
+  color: #c77d88;
+  font-size: 18px;
+  transform: translateX(-50%);
+  box-shadow: 0 6px 16px rgba(184, 95, 115, 0.14);
+  animation: homeConnectBloom 6s ease-in-out infinite;
+}
+@keyframes homeConnectBloom {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  50%      { transform: translateX(-50%) rotate(20deg) scale(1.06); }
+}
+
+/* social cards: frosted ivory, brand-tinted glow, accent bar + shimmer on hover, floating icons */
+.home-connect .contact-social-card {
+  border-color: #efe3d4;
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px rgba(120, 90, 60, 0.06);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, border-color 0.3s ease;
+}
+.home-connect .contact-social-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--brand-bg, var(--brand));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.home-connect .contact-social-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.7) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s ease;
+  pointer-events: none;
+}
+.home-connect .contact-social-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 30%, #efe3d4);
+  box-shadow: 0 22px 44px color-mix(in srgb, var(--brand) 20%, transparent);
+  transform: translateY(-8px);
+}
+.home-connect .contact-social-card:hover::before { transform: scaleX(1); }
+.home-connect .contact-social-card:hover::after { transform: translateX(120%); }
+
+.home-connect .contact-social-icon svg { animation: homeConnectFloat 3.6s ease-in-out infinite; }
+.home-connect .contact-social-grid > :nth-child(2) .contact-social-icon svg { animation-delay: -0.9s; }
+.home-connect .contact-social-grid > :nth-child(3) .contact-social-icon svg { animation-delay: -1.8s; }
+.home-connect .contact-social-grid > :nth-child(4) .contact-social-icon svg { animation-delay: -2.7s; }
+@keyframes homeConnectFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+@media (max-width: 650px) {
+  .contact-page.home-connect { padding: 4px 0 20px; }
+  .home-connect .contact-social-section { margin-top: 36px; padding: 44px 16px 36px; border-radius: 22px; }
+  .home-connect-glow { filter: blur(48px); }
+  .home-connect-glow.is-a,
+  .home-connect-glow.is-b,
+  .home-connect-glow.is-c { width: 260px; height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-connect-glow,
+  .home-connect .contact-eyebrow svg,
+  .home-connect .contact-social-section::before,
+  .home-connect .contact-social-icon svg { animation: none; }
+  .home-connect-petal { display: none; }
+  .home-connect .contact-social-card::after { display: none; }
+}
