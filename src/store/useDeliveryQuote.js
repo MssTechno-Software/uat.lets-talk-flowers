@@ -55,6 +55,10 @@ function addressMatchesLocation(address, location) {
 }
 
 const toAddressInput = (a) => ({
+  // Recipient details (asked on the checkout page; kept when the address is re-checked from the bag).
+  ...(a.firstName ? { firstName: a.firstName } : {}),
+  ...(a.lastName ? { lastName: a.lastName } : {}),
+  ...(a.phone ? { phone: a.phone } : {}),
   address1: a.address1 || '',
   address2: a.address2 || '',
   city: a.city || '',

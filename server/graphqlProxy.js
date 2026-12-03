@@ -24,7 +24,7 @@ export const ALLOWED_OPERATIONS = new Set([
   'Home', 'Me', 'OrderDetails', 'Orders', 'OrdersTracking', 'ProductByPath', 'ProductsByIds', 'Search', 'Tree',
   'Wishlists',
   // mutations
-  'AddConsignments', 'AddItems', 'AddWishlistItems', 'ApplyCoupon', 'Checkout', 'CreateCart', 'CreateWishlist',
+  'AddConsignments', 'AddItems', 'AddWishlistItems', 'ApplyCoupon', 'CreateCart', 'CreateWishlist',
   'DeleteItem', 'DeleteWishlistItems', 'Login', 'Logout', 'Register', 'RemoveCoupon', 'SelectShipping', 'SubmitQuote',
   'Subscribe', 'UpdateConsignment', 'UpdateItem',
 ]);

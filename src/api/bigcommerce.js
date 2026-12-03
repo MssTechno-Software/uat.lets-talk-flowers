@@ -374,32 +374,6 @@ export async function deleteCartLineItem(cartId, lineItemId) {
   return data.cart.deleteCartLineItem.cart;
 }
 
-/**
- * One-time BigCommerce checkout URLs for this cart (signed-in customers' URLs carry their session):
- * - redirectedCheckoutUrl: BigCommerce's hosted checkout page (full-page redirect)
- * - embeddedCheckoutUrl:   the same checkout for the Checkout SDK's embedCheckout() (on-site, /checkout)
- * Each URL can be used once, so ask for fresh ones every time checkout starts.
- */
-export async function getCheckoutUrls(cartId) {
-  const data = await gql(
-    `mutation Checkout($input: CreateCartRedirectUrlsInput!) {
-      cart { createCartRedirectUrls(input: $input) {
-        redirectUrls { redirectedCheckoutUrl embeddedCheckoutUrl }
-        errors { __typename ... on Error { message } }
-      } }
-    }`,
-    { input: { cartEntityId: cartId } },
-  );
-  const result = data.cart.createCartRedirectUrls;
-  if (!result.redirectUrls) throw new BigCommerceError(result.errors?.[0]?.message ?? 'Could not start checkout.');
-  return result.redirectUrls;
-}
-
-/** URL of BigCommerce's hosted checkout (payment, address, delivery) for this cart. */
-export async function getCheckoutUrl(cartId) {
-  return (await getCheckoutUrls(cartId)).redirectedCheckoutUrl;
-}
-
 /** Turns cart-item selected options back into input form (needed when changing quantity). */
 export function selectedOptionsToInput(selected = []) {
   const input = {};
@@ -456,7 +430,7 @@ const CHECKOUT_SHIPPING_FIELDS = `
   shippingConsignments {
     entityId
     lineItemIds
-    address { address1 address2 city stateOrProvince stateOrProvinceCode countryCode postalCode }
+    address { firstName lastName phone address1 address2 city stateOrProvince stateOrProvinceCode countryCode postalCode }
     availableShippingOptions { entityId description type transitTime isRecommended cost { value currencyCode } }
     selectedShippingOption { entityId description type transitTime cost { value currencyCode } }
   }
@@ -537,6 +511,75 @@ export async function removeCoupon(checkoutId, couponCode) {
   );
   return data.checkout.unapplyCheckoutCoupon.checkout;
 }
+
+// ---------------------------------------------------------------------------
+// Payment + order (server-side: /api/checkout, see server/checkout.js)
+//
+// The browser never sends an amount and never decides that a payment succeeded: the server creates the
+// BigCommerce order, charges the Moneris card token for that order's total, and verifies the result.
+
+export class CheckoutApiError extends Error {
+  constructor(message, { status = 0, code = 'NETWORK', fields = null, details = null } = {}) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.fields = fields;
+    this.details = details;
+  }
+}
+
+async function checkoutApi(body, { timeoutMs = 45_000 } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = getCustomerToken();
+  if (token) headers['X-Bc-Customer-Access-Token'] = token;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch('/api/checkout', { method: 'POST', headers, body: JSON.stringify(body), signal: controller.signal });
+  } catch (e) {
+    throw new CheckoutApiError(
+      e?.name === 'AbortError'
+        ? 'The store is taking too long to respond. Please check your connection and try again.'
+        : 'We couldn’t reach the store. Please check your internet connection and try again.',
+      { code: e?.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK' },
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = json?.error ?? {};
+    throw new CheckoutApiError(err.message || 'Something went wrong. Please try again.', {
+      status: res.status,
+      code: err.code || 'UNEXPECTED',
+      fields: err.fields ?? null,
+      details: err,
+    });
+  }
+  return json;
+}
+
+/**
+ * Saves billing details and creates (or reuses) the BigCommerce order. Resolves
+ * { status: 'ready', orderId, amount, currencyCode, environment, tokenization: { src, origin } }
+ * — or { status: 'complete', order } if this bag's earlier order turns out to be paid already.
+ */
+export const startPayment = ({ cartId, orderId, contact, billing }) =>
+  checkoutApi({ action: 'start', cartId, orderId: orderId ?? null, contact, billing });
+
+/**
+ * Charges the order with the Moneris Hosted Tokenization temporary token (server-side; the server uses the
+ * order's own total). Resolves { status }: 'complete' | 'declined' | 'not_charged' | 'payment_unknown' |
+ * 'paid_unrecorded'. Never charges an order that is already paid.
+ */
+export const payWithToken = ({ cartId, orderId, dataKey }) =>
+  checkoutApi({ action: 'pay', cartId, orderId, dataKey }, { timeoutMs: 90_000 });
+
+/**
+ * Read-only check of an order's payment: 'complete' | 'not_paid' | 'in_progress' | 'payment_unknown'.
+ */
+export const finalizePayment = ({ cartId, orderId }) => checkoutApi({ action: 'finalize', cartId, orderId });
 
 /** Countries (with provinces/states) as configured in the store's BigCommerce geography settings. */
 export async function getCountries() {

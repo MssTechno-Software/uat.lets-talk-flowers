@@ -428,19 +428,7 @@ export function StoreProvider({ children }) {
         }
       },
 
-      /** Sends the shopper to BigCommerce's secure hosted checkout. */
-      checkout: async () => {
-        setCartBusy(true);
-        try {
-          const url = await bc.getCheckoutUrl(cartId);
-          window.location.assign(url);
-        } catch (e) {
-          notify(e.message || 'Could not start checkout.', undefined, 'error');
-          setCartBusy(false);
-        }
-      },
-
-      /** After BigCommerce confirms the order: the cart became an order, so forget it here too. */
+      /** After the server confirms the paid order (see CheckoutPage): the cart became an order, so forget it. */
       clearCompletedCart: () => {
         setCart(null);
         setCartId(null);
@@ -473,6 +461,12 @@ export function StoreProvider({ children }) {
       },
       logout: async () => {
         await bc.logout().catch(() => {});
+        // Forget the saved checkout contact details on this browser (see useCheckoutDetails).
+        try {
+          localStorage.removeItem('ltf-checkout-details');
+        } catch {
+          // storage blocked
+        }
         setCustomer(null);
         setCart(null);
         setCartId(null);

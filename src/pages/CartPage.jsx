@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
 import { getCustomer, getCustomerToken } from '../api/bigcommerce.js';
@@ -6,16 +6,20 @@ import { PageTitle } from '../components/Common.jsx';
 import { SafeImage } from '../components/common/SafeImage.jsx';
 import { CartWishlistSkeleton } from '../components/common/SkeletonLoader.jsx';
 import { Breadcrumbs, EmptyState } from '../components/common/StateFeedback.jsx';
+import { CheckoutSteps } from '../components/shop/CheckoutSteps.jsx';
+import { ContactCard } from '../components/shop/ContactFields.jsx';
 import { DELIVERY_UNAVAILABLE_MESSAGE, DeliveryCheck } from '../components/shop/DeliveryCheck.jsx';
 import { isDeliveryCoupon, PromoCode } from '../components/shop/PromoCode.jsx';
 import { BUSINESS_INFO } from '../data/site.js';
 import { useStore } from '../store/StoreContext.jsx';
+import { hasRecipient, isContactValid, useCheckoutDetails } from '../store/useCheckoutDetails.js';
 import { useDeliveryQuote } from '../store/useDeliveryQuote.js';
 import { formatPrice } from '../utils/format.js';
 
-// Shopping bag in the original design, backed by the real BigCommerce cart. The delivery address
-// and delivery option are confirmed here (BigCommerce decides availability and charges) and carry
-// over to BigCommerce's secure hosted checkout, which handles taxes and payment.
+// Shopping bag in the original design, backed by the real BigCommerce cart. Everything the order needs
+// is entered here, once: the customer's contact details (useCheckoutDetails), the recipient + delivery
+// address and the delivery option (saved on the BigCommerce checkout; BigCommerce decides availability
+// and charges). The checkout page (/checkout) then only reviews them and takes payment with Moneris.
 export default function CartPage() {
   const { cartSummary, cartLoading, cartBusy, updateQty, removeLine, customer } = useStore();
   const { lines, subtotal, isTaxIncluded, count } = cartSummary;
@@ -23,6 +27,15 @@ export default function CartPage() {
   const { totals, discounts } = delivery;
   const navigate = useNavigate();
   const location = useLocation();
+  const { contact, setContact } = useCheckoutDetails();
+  const [contactCheck, setContactCheck] = useState(0); // bumped to show contact errors
+  const [contactEditing, setContactEditing] = useState(false); // unsaved edits in the contact card
+  const contactRef = useRef(null);
+
+  // Everything needed before the Details step: delivery option chosen for the confirmed address (with
+  // BigCommerce's current totals) and the recipient's details. Contact details are checked on click.
+  const deliveryReady =
+    delivery.canCheckout && (!delivery.needsDelivery || (hasRecipient(delivery.address) && Boolean(totals)));
 
   // Back from the sign-in page (see startCheckout): put the delivery choice back if this cart lost it
   // (signing in can move the bag to the customer's saved cart), then continue to checkout. If anything
@@ -56,7 +69,7 @@ export default function CartPage() {
       return;
     }
     stop();
-    if (delivery.canCheckout) navigate('/checkout');
+    if (deliveryReady && isContactValid(contact)) navigate('/checkout');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resume, customer, cartLoading, cartBusy, delivery.status, delivery.quoting, delivery.selected?.entityId]);
 
@@ -70,15 +83,20 @@ export default function CartPage() {
     unavailable: 'Unavailable',
     choose: 'Choose an option',
   }[delivery.status];
-  const checkoutBlocked = !delivery.canCheckout;
+  const checkoutBlocked = !deliveryReady;
   // Customers must be signed in to check out (no guest checkout). Signed-out shoppers go to the
   // existing sign-in page and come back here afterwards with their delivery choice.
   const startCheckout = async () => {
-    if (!delivery.canCheckout) return;
+    if (!deliveryReady) return;
+    if (!isContactValid(contact) || contactEditing) {
+      setContactCheck((n) => n + 1);
+      contactRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     // The customer may still be loading on first visit: confirm a saved session before redirecting.
     const signedIn = customer || (getCustomerToken() && (await getCustomer().catch(() => null)));
     if (signedIn) {
-      navigate('/checkout'); // on-site checkout (BigCommerce embedded checkout)
+      navigate('/checkout'); // on-site checkout (CheckoutPage: BigCommerce order + Moneris payment)
       return;
     }
     const { address, selected } = delivery;
@@ -111,15 +129,11 @@ export default function CartPage() {
             <div className="cart-steps-bar">
               <div>
                 <h1 className="cart-h1">Your Floral Shopping Bag</h1>
-                <p className="cart-sub">Handcrafted fresh at 803 Danforth Ave, Toronto · All prices in CAD ($)</p>
+                <p className="cart-sub">
+                  {count} {count === 1 ? "item" : "items"} · Handcrafted fresh at 803 Danforth Ave, Toronto · All prices in CAD ($)
+                </p>
               </div>
-              <div className="cart-steps">
-                <span className="cart-step is-active">1. Shopping Bag ({count})</span>
-                <span className="cart-step-arrow" aria-hidden="true">
-                  →
-                </span>
-                <span className="cart-step">2. Delivery &amp; Secure Payment</span>
-              </div>
+              <CheckoutSteps current={1} actions={deliveryReady && !cartBusy ? { 2: { onClick: startCheckout } } : {}} />
             </div>
 
             <div className={`cart-layout${cartBusy ? ' is-busy' : ''}`}>
@@ -177,7 +191,17 @@ export default function CartPage() {
                   </div>
                 ))}
 
-                <DeliveryCheck delivery={delivery} />
+                <ContactCard
+                  className="dlv-card animate-fade-up"
+                  idPrefix="cart-contact"
+                  contact={contact}
+                  onSave={setContact}
+                  validateSignal={contactCheck}
+                  onEditingChange={setContactEditing}
+                  cardRef={contactRef}
+                />
+
+                <DeliveryCheck delivery={delivery} recipient title="Delivery Information" />
 
                 <div className="cart-continue-row">
                   <Link to="/shop-all" className="cart-continue">
@@ -294,14 +318,18 @@ export default function CartPage() {
                       ? DELIVERY_UNAVAILABLE_MESSAGE
                       : delivery.status === 'loading' || delivery.status === 'checking'
                         ? 'Checking delivery for your address…'
-                        : 'Confirm your delivery address and choose a delivery option to continue.'}
+                        : delivery.canCheckout && delivery.needsDelivery && !hasRecipient(delivery.address)
+                        ? 'Add the recipient’s name and phone number to continue.'
+                        : delivery.canCheckout && !totals && delivery.needsDelivery
+                          ? 'Calculating your total…'
+                          : 'Confirm your delivery address and choose a delivery option to continue.'}
                   </p>
                 )}
                 <div className="cart-trust">
                   <ShieldCheck size={16} className="is-olive cart-trust-icon" />
                   <p>
-                    Your delivery address and delivery option carry over to our secure checkout, where payment is
-                    completed by BigCommerce. Need rush same-day assistance? Call <strong>{BUSINESS_INFO.phone}</strong>.
+                    Your details, delivery address and delivery option carry over to our secure checkout, where you
+                    review them and pay securely with Moneris. Need rush same-day assistance? Call <strong>{BUSINESS_INFO.phone}</strong>.
                   </p>
                 </div>
               </aside>

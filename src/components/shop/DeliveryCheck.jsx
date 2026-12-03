@@ -16,6 +16,9 @@ import '../../styles/delivery.css';
 export const DELIVERY_UNAVAILABLE_MESSAGE = "Sorry, we currently don't deliver to this location.";
 
 const EMPTY_FORM = {
+  firstName: '',
+  lastName: '',
+  phone: '',
   address1: '',
   address2: '',
   city: '',
@@ -30,6 +33,9 @@ const FALLBACK_COUNTRIES = [{ code: 'CA', name: 'Canada', stateRequired: true, s
 
 const fromAddress = (a) => ({
   ...EMPTY_FORM,
+  firstName: a.firstName ?? '',
+  lastName: a.lastName ?? '',
+  phone: a.phone ?? '',
   address1: a.address1 ?? '',
   address2: a.address2 ?? '',
   city: a.city ?? '',
@@ -40,10 +46,13 @@ const fromAddress = (a) => ({
 });
 
 /** Returns { errors, address } — `address` is the cleaned-up address when there are no errors. */
-function validate(form, country) {
+function validate(form, country, recipient = false) {
   const errors = {};
   const address = {
     ...form,
+    firstName: form.firstName.trim(),
+    lastName: form.lastName.trim(),
+    phone: form.phone.trim(),
     address1: form.address1.trim(),
     address2: form.address2.trim(),
     city: form.city.trim(),
@@ -52,6 +61,11 @@ function validate(form, country) {
   };
   const states = country?.statesOrProvinces ?? [];
 
+  if (recipient) {
+    if (!address.firstName) errors.firstName = 'Enter the recipient’s first name.';
+    if (!address.lastName) errors.lastName = 'Enter the recipient’s last name.';
+    if (address.phone.replace(/D/g, '').length < 10) errors.phone = 'Enter the recipient’s phone number with area code.';
+  }
   if (!address.address1) errors.address1 = 'Enter the street address.';
   if (!address.city) errors.city = 'Enter the city.';
   if (!address.countryCode) errors.countryCode = 'Choose a country.';
@@ -105,14 +119,66 @@ function Field({ label, error, id, children }) {
   );
 }
 
-export function DeliveryCheck({ delivery }) {
-  const { status, address, options, selected, quoting, error, quote, selectOption, locationChanged } = delivery;
+/**
+ * BigCommerce's delivery options for the confirmed address, with their real charges. Selecting one saves
+ * it on the BigCommerce checkout (which recalculates delivery, taxes and the total).
+ */
+export function DeliveryOptions({ delivery, locked = false, onSelected }) {
+  const { status, options, selected, quoting, selectOption } = delivery;
+  if (status !== 'choose' && status !== 'ready') return null;
+  return (
+    <fieldset className="dlv-options">
+      <legend className="dlv-label">Delivery options</legend>
+      {options.map((o) => {
+        const checked = selected?.entityId === o.entityId;
+        return (
+          <label key={o.entityId} className={`dlv-option${checked ? ' is-selected' : ''}`}>
+            <input
+              type="radio"
+              name="dlv-option"
+              checked={checked}
+              disabled={quoting || locked}
+              onChange={async () => {
+                const co = await selectOption(o.entityId);
+                if (co) onSelected?.(o);
+              }}
+            />
+            <span className="dlv-option-body">
+              <span className="dlv-option-name">{o.description}</span>
+              {o.transitTime && <span className="dlv-muted">{o.transitTime}</span>}
+            </span>
+            <span className="dlv-option-cost tabular-price">{o.cost.value === 0 ? 'Free' : formatPrice(o.cost.value)}</span>
+          </label>
+        );
+      })}
+      {status === 'choose' && <Message>Choose a delivery option to continue.</Message>}
+    </fieldset>
+  );
+}
+
+/**
+ * Delivery address + BigCommerce delivery options.
+ *  `recipient`      also asks for the recipient's name and phone (saved on the order's delivery address)
+ *  `locked`         read-only (payment open)
+ *  `initialEditing` open straight in the edit form (checkout "Change delivery address")
+ *  `onDone`         called after the address is confirmed with BigCommerce, or the edit is cancelled
+ *  `title`          section heading
+ */
+export function DeliveryCheck({
+  delivery,
+  recipient = false,
+  locked = false,
+  initialEditing = false,
+  onDone,
+  title = 'Delivery Address',
+}) {
+  const { status, address, quoting, error, quote, locationChanged } = delivery;
   const { deliveryLocation, setDeliveryLocation } = useStore();
   const [prefilled, setPrefilled] = useState([]); // fields filled from the header delivery location
   const [showAll, setShowAll] = useState(false);
   const seededFor = useRef(null);
   const [countries, setCountries] = useState(null);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(initialEditing);
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [locating, setLocating] = useState(false);
@@ -153,7 +219,9 @@ export function DeliveryCheck({ delivery }) {
   const countryList = countries ?? FALLBACK_COUNTRIES;
   const country = countryList.find((c) => c.code === form.countryCode);
   const states = country?.statesOrProvinces ?? [];
-  const showForm = editing || (!address && status !== 'loading');
+  // On checkout, an address confirmed in the bag still needs the recipient's name and phone.
+  const needsRecipient = recipient && !!address && !(address.firstName && address.lastName && address.phone);
+  const showForm = !locked && (editing || needsRecipient || (!address && status !== 'loading'));
   // Fields already known from the selected location are summarised instead of asked again
   // (they are still submitted and validated; "Change" reveals them, as does any error on them).
   const known = (name) => !showAll && !editing && prefilled.includes(name) && !errors[name];
@@ -215,7 +283,7 @@ export function DeliveryCheck({ delivery }) {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    const result = validate(form, country);
+    const result = validate(form, country, recipient);
     setErrors(result.errors);
     if (!result.address) return;
     const checkout = await quote(result.address);
@@ -227,6 +295,7 @@ export function DeliveryCheck({ delivery }) {
       setDeliveryLocation(next);
       setEditing(false);
       setGpsMessage(null);
+      onDone?.();
     }
   };
 
@@ -235,7 +304,7 @@ export function DeliveryCheck({ delivery }) {
       <div className="dlv-head">
         <MapPin size={20} className="is-olive" />
         <h2 id="dlv-title" className="dlv-title">
-          Delivery Address
+          {title}
         </h2>
       </div>
 
@@ -272,6 +341,54 @@ export function DeliveryCheck({ delivery }) {
             </div>
           )}
 
+          {needsRecipient && !editing && (
+            <p className="dlv-muted" role="status">
+              Who should we deliver to? Add the recipient&rsquo;s name and phone number so our driver can reach them.
+            </p>
+          )}
+
+          {recipient && (
+            <fieldset className="dlv-recipient">
+              <legend className="dlv-recipient-title">Recipient — who receives the flowers</legend>
+              <p className="dlv-muted">Can be different from you. We&rsquo;ll call this number if we need to reach them on delivery.</p>
+              <div className="dlv-grid co-grid-2">
+                <Field label="Recipient first name" id="dlv-first" error={errors.firstName}>
+                  <input
+                    id="dlv-first"
+                    className={`dlv-input${errors.firstName ? ' is-error' : ''}`}
+                    value={form.firstName}
+                    onChange={(e) => update('firstName', e.target.value)}
+                    autoComplete="shipping given-name"
+                    maxLength={60}
+                  />
+                </Field>
+                <Field label="Recipient last name" id="dlv-last" error={errors.lastName}>
+                  <input
+                    id="dlv-last"
+                    className={`dlv-input${errors.lastName ? ' is-error' : ''}`}
+                    value={form.lastName}
+                    onChange={(e) => update('lastName', e.target.value)}
+                    autoComplete="shipping family-name"
+                    maxLength={60}
+                  />
+                </Field>
+                <Field label="Recipient phone" id="dlv-phone" error={errors.phone}>
+                  <input
+                    id="dlv-phone"
+                    type="tel"
+                    className={`dlv-input${errors.phone ? ' is-error' : ''}`}
+                    value={form.phone}
+                    onChange={(e) => update('phone', e.target.value)}
+                    autoComplete="shipping tel"
+                    maxLength={30}
+                    placeholder="416-555-0123"
+                  />
+                </Field>
+              </div>
+            </fieldset>
+          )}
+
+          {recipient && <p className="dlv-recipient-title">Delivery address</p>}
           <div className="dlv-grid">
             <Field label="Street address" id="dlv-address1" error={errors.address1}>
               <input
@@ -360,7 +477,7 @@ export function DeliveryCheck({ delivery }) {
           {error && <Message>{error}</Message>}
 
           <div className="dlv-actions">
-            {address && (
+            {address && (!needsRecipient || onDone) && (
               <button
                 type="button"
                 className="dlv-link"
@@ -368,6 +485,7 @@ export function DeliveryCheck({ delivery }) {
                   setEditing(false);
                   setErrors({});
                   setGpsMessage(null);
+                  onDone?.();
                 }}
               >
                 Cancel
@@ -384,7 +502,14 @@ export function DeliveryCheck({ delivery }) {
         <>
           <div className="dlv-address">
             <div>
-              <p className="dlv-address-line">
+              {recipient && (address.firstName || address.lastName) && (
+                <p className="dlv-address-line">
+                  <span className="dlv-muted">Recipient: </span>
+                  {[address.firstName, address.lastName].filter(Boolean).join(' ')}
+                  {address.phone ? <span className="dlv-muted"> · Recipient phone {address.phone}</span> : null}
+                </p>
+              )}
+              <p className={recipient ? 'dlv-muted' : 'dlv-address-line'}>
                 {address.address1}
                 {address.address2 ? `, ${address.address2}` : ''}
               </p>
@@ -393,9 +518,11 @@ export function DeliveryCheck({ delivery }) {
                 {address.postalCode} · {address.countryCode}
               </p>
             </div>
-            <button type="button" className="dlv-link" onClick={() => setEditing(true)} disabled={quoting}>
-              Change
-            </button>
+            {!locked && (
+              <button type="button" className="dlv-link" onClick={() => setEditing(true)} disabled={quoting}>
+                Change
+              </button>
+            )}
           </div>
 
           {status === 'checking' && <p className="dlv-muted">Checking delivery options for this address…</p>}
@@ -407,33 +534,7 @@ export function DeliveryCheck({ delivery }) {
             </p>
           )}
 
-          {(status === 'choose' || status === 'ready') && (
-            <fieldset className="dlv-options">
-              <legend className="dlv-label">Delivery options</legend>
-              {options.map((o) => {
-                const checked = selected?.entityId === o.entityId;
-                return (
-                  <label key={o.entityId} className={`dlv-option${checked ? ' is-selected' : ''}`}>
-                    <input
-                      type="radio"
-                      name="dlv-option"
-                      checked={checked}
-                      disabled={quoting}
-                      onChange={() => selectOption(o.entityId)}
-                    />
-                    <span className="dlv-option-body">
-                      <span className="dlv-option-name">{o.description}</span>
-                      {o.transitTime && <span className="dlv-muted">{o.transitTime}</span>}
-                    </span>
-                    <span className="dlv-option-cost tabular-price">
-                      {o.cost.value === 0 ? 'Free' : formatPrice(o.cost.value)}
-                    </span>
-                  </label>
-                );
-              })}
-              {status === 'choose' && <Message>Choose a delivery option to continue.</Message>}
-            </fieldset>
-          )}
+          <DeliveryOptions delivery={delivery} locked={locked} />
 
           {error && <Message>{error}</Message>}
         </>

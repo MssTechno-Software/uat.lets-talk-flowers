@@ -102,13 +102,47 @@ The cart ID is maintained in the browser.
 
 ### 3.5 Checkout
 
-The application uses BigCommerce hosted checkout.
+Checkout happens on this site at `/checkout` (signed-in customers). Nobody is redirected to the
+BigCommerce storefront.
 
-- Customer delivery information
-- Delivery fees
-- Taxes
-- Order details
-- Payment processing
+1. Contact details, delivery address and recipient, and billing address are entered on the page.
+2. Delivery options, delivery charges, discounts and taxes come from BigCommerce for the address entered
+   (Storefront GraphQL checkout consignments, `src/store/useDeliveryQuote.js`).
+3. "Continue to secure payment" calls `/api/checkout` (`server/checkout.js`, server-side only):
+   - saves the billing address;
+   - creates the BigCommerce order (status *Incomplete*; it is reused if the shopper tries again);
+   - returns the order total and the **Moneris Hosted Tokenization** card form for `MONERIS_PROFILE_ID`.
+4. Card number, expiry and CVV are typed into Moneris's own iframe on the page. **Pay CAD $xx.xx** asks
+   that iframe for a temporary token (`postMessage('tokenize')`). Card data never reaches this site.
+5. The page sends only the token to `/api/checkout` (`pay`). The server then:
+   - re-checks the customer, the bag, the order status and that the total is unchanged;
+   - writes an `[Moneris] attempt …` line to the order's staff notes, then sends exactly one
+     `res_purchase_cc` for the order's own total;
+   - on an uncertain answer (timeout), sends one Moneris **Status Check** instead of charging again;
+   - on approval, checks the order id and amount, sets the order to *Awaiting Fulfillment* with the
+     Moneris reference, confirms it is recorded, and deletes the cart.
+
+A declined card can be retried (each attempt gets its own Moneris order id). A paid order is never
+charged again. If the result stays unknown, the order is blocked from further charges and the shopper is
+asked to call. Staff check the `LTF-…` order id in the Merchant Resource Center, then edit the
+`[Moneris] UNKNOWN` line in the staff notes. If a payment is approved but the order can't be recorded,
+the shopper sees the payment reference.
+
+**One-time setup**
+
+- **BigCommerce:** create a store-level API account with **Checkouts: modify**, **Orders: modify** and
+  **Carts: modify**, and set its access token as `BIGCOMMERCE_ACCESS_TOKEN`.
+- **BigCommerce:** shipping methods must be set up for the delivery zones under
+  Settings › Shipping. Without them, every address shows "we don't deliver here".
+Payments are **live (Moneris production) only**: every approved card is really charged.
+
+- **Moneris:** in the production Merchant Resource Center (https://www3.moneris.com/mpg), go to
+  Admin › Hosted Tokenization › Create Profile. Copy the **Profile ID**, and use **the same store's**
+  store ID and API token (a token from one store's profile can't be charged by another store). The
+  source domain must be exactly the site's origin with **no trailing slash** (e.g.
+  `https://letstalkflowers.ca`). Otherwise every card returns code 942.
+- **Moneris:** ask Moneris to enable **Status Check** for the store. Without it, a timed-out payment is
+  marked unknown for a manual check.
 
 ### 3.6 Customer Accounts
 
@@ -255,7 +289,7 @@ Manages shared application state:
 | Occasions | Occasion-based flower collections |
 | Product Details | Product images, descriptions, prices, and options |
 | Shopping Cart | Add, update, and remove products |
-| Checkout | BigCommerce hosted checkout |
+| Checkout | On-site checkout with BigCommerce orders and Moneris payment |
 | Wishlist | Saved products |
 | Customer Account | Registration, sign-in, and order history |
 | Gift Cards | Gift card information |
@@ -317,7 +351,15 @@ Create a `.env.local` file in the project root.
 BIGCOMMERCE_STORE_HASH=your_store_hash
 BIGCOMMERCE_CHANNEL_ID=your_channel_id
 BIGCOMMERCE_STOREFRONT_TOKEN=your_storefront_token
+
+# Checkout (server-side only — never prefix with VITE_)
+BIGCOMMERCE_ACCESS_TOKEN=store_api_account_token   # Checkouts, Orders, Carts: modify
+MONERIS_STORE_ID=your_moneris_store_id
+MONERIS_API_TOKEN=your_moneris_api_token
+MONERIS_PROFILE_ID=your_hosted_tokenization_profile_id  # production (www3.moneris.com) profile
 ```
+
+Set the same variables in the Vercel project's Environment Variables.
 
 ### Run Development Server
 
