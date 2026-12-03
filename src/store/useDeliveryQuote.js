@@ -78,13 +78,15 @@ async function withDefaultOption(checkout, preferredId) {
 }
 
 export function useDeliveryQuote() {
-  const { cart, cartId, deliveryLocation } = useStore();
+  const { cart, cartId, deliveryLocation, refreshCart } = useStore();
   const [checkout, setCheckout] = useState(null);
   const [loading, setLoading] = useState(Boolean(cartId));
   const [quoting, setQuoting] = useState(false);
   const [error, setError] = useState('');
+  const [couponBusy, setCouponBusy] = useState(false);
   const requestRef = useRef(0); // only the latest request may update state
   const quotedItemsRef = useRef(null); // cart items the current quote was made for
+  const discountItemsRef = useRef(null); // cart items the loaded discounts were calculated for (no address yet)
 
   const physicalItems = useMemo(
     () => (cart?.lineItems.physicalItems ?? []).map((i) => ({ lineItemEntityId: i.entityId, quantity: i.quantity })),
@@ -100,6 +102,7 @@ export function useDeliveryQuote() {
   // Address (and options) already saved on this cart's checkout, e.g. from an earlier visit.
   useEffect(() => {
     quotedItemsRef.current = null;
+    discountItemsRef.current = null;
     if (!cartId) {
       setCheckout(null);
       setLoading(false);
@@ -190,6 +193,45 @@ export function useDeliveryQuote() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, itemsKey, consignment?.entityId, needsDelivery]);
 
+  // Cart items changed before a delivery address was saved: there is no re-quote (above), so reload the
+  // checkout to keep BigCommerce's discounts and coupon amounts current for the new items.
+  useEffect(() => {
+    if (loading || consignment || !cartId) return;
+    if (discountItemsRef.current === null || discountItemsRef.current === itemsKey) {
+      discountItemsRef.current = itemsKey;
+      return;
+    }
+    discountItemsRef.current = itemsKey;
+    const req = requestRef.current;
+    bc.getCheckoutShipping(cartId)
+      .then((co) => req === requestRef.current && co && setCheckout(co))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, itemsKey, consignment?.entityId, cartId]);
+
+  // Promo codes. BigCommerce validates the code and calculates the discount; the mutation returns the
+  // updated checkout (totals, coupons, delivery), which replaces the one shown. Errors are thrown with
+  // BigCommerce's message for the caller to show. A delivery request started meanwhile wins: its
+  // result is newer and already includes the coupon change.
+  const changeCoupon = useCallback(
+    async (mutate, code) => {
+      if (!cartId) throw new bc.BigCommerceError('Your shopping bag has expired. Please refresh the page.');
+      const req = requestRef.current;
+      setCouponBusy(true);
+      try {
+        const co = await mutate(cartId, code);
+        if (co && req === requestRef.current) setCheckout(co);
+        refreshCart();
+        return co;
+      } finally {
+        setCouponBusy(false);
+      }
+    },
+    [cartId, refreshCart],
+  );
+  const applyCoupon = useCallback((code) => changeCoupon(bc.applyCoupon, code), [changeCoupon]);
+  const removeCoupon = useCallback((code) => changeCoupon(bc.removeCoupon, code), [changeCoupon]);
+
   const coversCart =
     !!consignment && physicalItems.every((i) => consignment.lineItemIds.includes(i.lineItemEntityId));
 
@@ -206,7 +248,42 @@ export function useDeliveryQuote() {
   else if (!selected) status = 'choose';
   else status = 'ready';
 
+  const canCheckout = status === 'not-needed' || (status === 'ready' && coversCart);
+
+  // BigCommerce's totals for this checkout (tax for the delivery address, delivery charge, grand total).
+  // Only offered when they are definitely current: delivery is ready for every item and the last quote
+  // was made for exactly the items now in the bag. Otherwise null = "not calculated yet".
+  const totalsCurrent = status === 'ready' && coversCart && quotedItemsRef.current === itemsKey && !!checkout?.grandTotal;
+  const totals = totalsCurrent
+    ? {
+        subtotal: checkout.subtotal?.value ?? 0,
+        delivery: checkout.shippingCostTotal?.value ?? 0,
+        handling: checkout.handlingCostTotal?.value ?? 0,
+        taxTotal: checkout.taxTotal?.value ?? 0,
+        taxes: (checkout.taxes ?? []).filter((t) => t.amount?.value > 0),
+        coupons: (checkout.coupons ?? []).filter((c) => c.discountedAmount?.value > 0),
+        grandTotal: checkout.grandTotal.value,
+        currencyCode: checkout.grandTotal.currencyCode || 'CAD',
+      }
+    : null;
+
+  // BigCommerce's discounts for this checkout, available before delivery is confirmed. Each discount
+  // is shown once: automatic order promotions (orderBasedAutoDiscountTotal) separately from each
+  // applied coupon. Product-level sale prices are already in the item prices.
+  const discounts = checkout
+    ? {
+        subtotal: checkout.subtotal?.value ?? null,
+        automatic: checkout.orderBasedAutoDiscountTotal?.value ?? 0,
+        coupons: checkout.coupons ?? [],
+      }
+    : null;
+
   return {
+    totals,
+    discounts,
+    couponBusy,
+    applyCoupon,
+    removeCoupon,
     status,
     needsDelivery,
     loading,
@@ -216,7 +293,7 @@ export function useDeliveryQuote() {
     locationChanged,
     options,
     selected,
-    canCheckout: status === 'not-needed' || (status === 'ready' && coversCart),
+    canCheckout,
     quote,
     selectOption,
   };

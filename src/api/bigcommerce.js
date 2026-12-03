@@ -374,12 +374,17 @@ export async function deleteCartLineItem(cartId, lineItemId) {
   return data.cart.deleteCartLineItem.cart;
 }
 
-/** URL of BigCommerce's hosted checkout (payment, address, delivery) for this cart. */
-export async function getCheckoutUrl(cartId) {
+/**
+ * One-time BigCommerce checkout URLs for this cart (signed-in customers' URLs carry their session):
+ * - redirectedCheckoutUrl: BigCommerce's hosted checkout page (full-page redirect)
+ * - embeddedCheckoutUrl:   the same checkout for the Checkout SDK's embedCheckout() (on-site, /checkout)
+ * Each URL can be used once, so ask for fresh ones every time checkout starts.
+ */
+export async function getCheckoutUrls(cartId) {
   const data = await gql(
     `mutation Checkout($input: CreateCartRedirectUrlsInput!) {
       cart { createCartRedirectUrls(input: $input) {
-        redirectUrls { redirectedCheckoutUrl }
+        redirectUrls { redirectedCheckoutUrl embeddedCheckoutUrl }
         errors { __typename ... on Error { message } }
       } }
     }`,
@@ -387,7 +392,12 @@ export async function getCheckoutUrl(cartId) {
   );
   const result = data.cart.createCartRedirectUrls;
   if (!result.redirectUrls) throw new BigCommerceError(result.errors?.[0]?.message ?? 'Could not start checkout.');
-  return result.redirectUrls.redirectedCheckoutUrl;
+  return result.redirectUrls;
+}
+
+/** URL of BigCommerce's hosted checkout (payment, address, delivery) for this cart. */
+export async function getCheckoutUrl(cartId) {
+  return (await getCheckoutUrls(cartId)).redirectedCheckoutUrl;
 }
 
 /** Turns cart-item selected options back into input form (needed when changing quantity). */
@@ -430,8 +440,19 @@ export function selectedOptionsToInput(selected = []) {
 // configured shipping zones offer for that address, with their real costs. The address and the
 // selected option are saved on the checkout, so the hosted checkout opens with them filled in.
 
+// Totals are BigCommerce's own: once a delivery address is on the checkout it calculates the
+// delivery charge and the taxes for that destination (store tax settings), and grandTotal is the
+// amount the shopper will pay. The cart object itself has no tax or delivery amounts.
 const CHECKOUT_SHIPPING_FIELDS = `
   entityId
+  subtotal { value currencyCode }
+  shippingCostTotal { value }
+  handlingCostTotal { value }
+  taxTotal { value }
+  taxes { name amount { value } }
+  coupons { entityId code couponType displayName status discountedAmount { value } }
+  orderBasedAutoDiscountTotal { value }
+  grandTotal { value currencyCode }
   shippingConsignments {
     entityId
     lineItemIds
@@ -488,6 +509,33 @@ export async function selectCheckoutShippingOption(checkoutId, consignmentId, sh
     },
   );
   return data.checkout.selectCheckoutShippingOption.checkout;
+}
+
+// ---------------------------------------------------------------------------
+// Promo codes (coupon codes created in BigCommerce › Marketing)
+//
+// BigCommerce does all the work: it checks the code (exists, enabled, dates, usage limits, minimum
+// order, eligible products, customer groups) and calculates the discount. A refused code comes back
+// as a GraphQL error, which gql() throws with BigCommerce's message. Both return the updated checkout.
+
+export async function applyCoupon(checkoutId, couponCode) {
+  const data = await gql(
+    `mutation ApplyCoupon($input: ApplyCheckoutCouponInput!) {
+      checkout { applyCheckoutCoupon(input: $input) { checkout { ${CHECKOUT_SHIPPING_FIELDS} } } }
+    }`,
+    { input: { checkoutEntityId: checkoutId, data: { couponCode } } },
+  );
+  return data.checkout.applyCheckoutCoupon.checkout;
+}
+
+export async function removeCoupon(checkoutId, couponCode) {
+  const data = await gql(
+    `mutation RemoveCoupon($input: UnapplyCheckoutCouponInput!) {
+      checkout { unapplyCheckoutCoupon(input: $input) { checkout { ${CHECKOUT_SHIPPING_FIELDS} } } }
+    }`,
+    { input: { checkoutEntityId: checkoutId, data: { couponCode } } },
+  );
+  return data.checkout.unapplyCheckoutCoupon.checkout;
 }
 
 /** Countries (with provinces/states) as configured in the store's BigCommerce geography settings. */
@@ -691,4 +739,86 @@ export async function getCustomerOrders(first = 20) {
     { first },
   );
   return edges(data.customer?.orders);
+}
+
+// Order tracking. Everything is read through `customer.orders`, which BigCommerce scopes to the
+// signed-in customer's own access token — a customer can only ever see their own orders. (The
+// site-level `site.order` lookup is deliberately not used.) Status, shipments, carrier and tracking
+// are exactly what BigCommerce has on the order; nothing is generated here.
+const ORDER_DETAIL_FIELDS = `
+  entityId
+  orderedAt { utc }
+  updatedAt { utc }
+  status { value label }
+  totalProductQuantity
+  isTaxIncluded
+  subTotal { value currencyCode }
+  shippingCostTotal { value }
+  handlingCostTotal { value }
+  taxTotal { value }
+  totalIncTax { value currencyCode }
+  customerMessage
+  consignments {
+    shipping(first: 10) { edges { node {
+      entityId
+      shippingMethodName
+      shippingAddress { firstName lastName company address1 address2 city stateOrProvince postalCode country }
+      lineItems(first: 50) { edges { node {
+        entityId name quantity
+        image { url(width: 160) altText }
+        subTotalSalePrice { value }
+        productOptions { name value }
+      } } }
+      shipments(first: 10) { edges { node {
+        entityId
+        shippedAt { utc }
+        shippingProviderName
+        shippingMethodName
+        tracking {
+          __typename
+          ... on OrderShipmentNumberAndUrlTracking { number url }
+          ... on OrderShipmentNumberOnlyTracking { number }
+          ... on OrderShipmentUrlOnlyTracking { url }
+        }
+      } } }
+    } } }
+  }
+`;
+
+/**
+ * One of the signed-in customer's orders with delivery and tracking details, or null when the
+ * customer has no such order (or isn't signed in). `customer.orders` can't be filtered by id, so
+ * this pages through the customer's own orders (newest first) until it finds it.
+ */
+export async function getCustomerOrderDetails(orderId, { pageSize = 25, maxPages = 8 } = {}) {
+  let after = null;
+  for (let page = 0; page < maxPages; page += 1) {
+    const data = await gql(
+      `query OrderDetails($first: Int, $after: String) {
+        customer { orders(first: $first, after: $after) {
+          pageInfo { hasNextPage endCursor }
+          edges { node { ${ORDER_DETAIL_FIELDS} } }
+        } }
+      }`,
+      { first: pageSize, after },
+    );
+    const orders = data.customer?.orders;
+    if (!orders) return null; // not signed in
+    const match = edges(orders).find((o) => o.entityId === Number(orderId));
+    if (match) return match;
+    if (!orders.pageInfo?.hasNextPage) return null;
+    after = orders.pageInfo.endCursor;
+  }
+  return null;
+}
+
+/** The signed-in customer's recent orders with shipment/tracking details (newest first). */
+export async function getCustomerOrdersWithTracking(first = 20) {
+  const data = await gql(
+    `query OrdersTracking($first: Int) {
+      customer { orders(first: $first) { edges { node { ${ORDER_DETAIL_FIELDS} } } } }
+    }`,
+    { first },
+  );
+  return data.customer ? edges(data.customer.orders) : null;
 }

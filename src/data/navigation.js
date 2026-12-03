@@ -38,7 +38,6 @@ export const CATEGORIES = {
   birthday: { name: 'Birthday', description: 'Cheerful bouquets to make their day.' },
   anniversary: { name: 'Anniversary', description: 'Romantic arrangements to celebrate the years together.' },
   congratulations: { name: 'Congratulations', description: 'Celebrate big news and new chapters.' },
-  'get-well': { name: 'Get Well', description: 'Bright flowers to lift their spirits.' },
   'new-baby': { name: 'New Baby', description: 'Soft, sweet blooms to welcome the little one.' },
   corporate: { name: 'Corporate', description: 'Arrangements for offices, events and clients.' },
 
@@ -68,7 +67,6 @@ export const CATEGORY_TABS = [
       'birthday',
       'anniversary',
       'congratulations',
-      'get-well',
       'new-baby',
       'corporate',
     ].map(item),
@@ -204,7 +202,6 @@ export const MAIN_NAV_ITEMS = [
       {
         heading: 'Thoughtful Gestures',
         links: [
-          { label: 'Get Well', to: '/get-well' },
           { label: 'Corporate', to: '/corporate' },
           { label: 'Sympathy & Condolence', to: '/sympathy-funerals' },
           { label: 'Floral Gift Cards', to: '/gift-cards' },
@@ -214,7 +211,7 @@ export const MAIN_NAV_ITEMS = [
         heading: 'Holidays',
         links: [
           { label: 'Thanksgiving', to: '/thanksgiving' },
-          { label: 'Valentines', to: '/valentines' },
+         { label: 'Love & Romance', to: '/valentines' },
           { label: 'Easter', to: '/easter' },
           { label: 'Diwali Flowers', to: '/diwali-flowers' },
           { label: 'Eid Flowers', to: '/eid-flowers' },

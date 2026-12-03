@@ -88,6 +88,9 @@
 .ltf-icon-cart.is-bumping { border-color: #77783b; background: #f0f0e4; color: #55550d; }
 .ltf-icon-account { display: none; }
 .ltf-icon-account:hover { border-color: #b9b58a; background: #f3f1e7; color: #41420a; }
+/* Contact Us icon: mobile only (<768px), see mobile header block below */
+.ltf-icon-contact { display: none; }
+.ltf-icon-contact:hover { border-color: #cfc49e; background: #f5f0e6; }
 .ltf-icon-btn svg { transition: transform 150ms var(--ltf-ease); }
 
 .ltf-icon-badge {
@@ -208,12 +211,24 @@
   .ltf-header-actions .ltf-icon-btn { height: 36px; width: 36px; }
   .ltf-header-actions .ltf-icon-btn svg { width: 18px; height: 18px; }
   .ltf-header-actions .ltf-icon-badge { height: 17px; min-width: 17px; font-size: 9.5px; }
+  .ltf-header-actions .ltf-icon-contact { display: flex; order: 5; }
 }
 @media (max-width: 374px) {
   .ltf-header-top { padding: 0 8px; }
   .ltf-header-actions { gap: 4px; }
   .ltf-header-actions .ltf-icon-btn { height: 34px; width: 34px; }
   .ltf-header-actions .ltf-icon-btn svg { width: 17px; height: 17px; }
+}
+/* With the mobile Contact icon (5 icons), 375–399px phones use the same compact
+   34px icons as <375px so the cluster never runs into the logo. */
+@media (min-width: 375px) and (max-width: 399px) {
+  .ltf-header-actions { gap: 4px; }
+  .ltf-header-actions .ltf-icon-btn { height: 34px; width: 34px; }
+  .ltf-header-actions .ltf-icon-btn svg { width: 17px; height: 17px; }
+}
+/* Below 360px there is no room for a 5th icon; Contact stays in the hamburger menu. */
+@media (max-width: 359px) {
+  .ltf-header-actions .ltf-icon-contact { display: none; }
 }
 
 /* ============================ MEGA MENU ============================ */

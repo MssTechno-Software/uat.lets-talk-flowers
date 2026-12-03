@@ -58,6 +58,30 @@ test('rate limits login attempts per IP but not other shoppers', () => {
   assert.equal(rateLimit('198.51.100.7', 'Login', now + 10 * 60 * 1000 + 1), 0, 'window resets');
 });
 
+test('allows promo code apply / remove and rate limits promo code attempts per IP', () => {
+  assert.equal(
+    checkOperation({
+      query: `mutation ApplyCoupon($input: ApplyCheckoutCouponInput!) {
+        checkout { applyCheckoutCoupon(input: $input) { checkout { entityId } } }
+      }`,
+    }),
+    null,
+  );
+  assert.equal(
+    checkOperation({
+      query: `mutation RemoveCoupon($input: UnapplyCheckoutCouponInput!) {
+        checkout { unapplyCheckoutCoupon(input: $input) { checkout { entityId } } }
+      }`,
+    }),
+    null,
+  );
+  const now = 2_000_000;
+  for (let i = 0; i < 10; i += 1) assert.equal(rateLimit('198.51.100.20', 'ApplyCoupon', now), 0);
+  assert.ok(rateLimit('198.51.100.20', 'ApplyCoupon', now) > 0, '11th promo code attempt in 10 minutes is refused');
+  assert.equal(rateLimit('198.51.100.20', 'RemoveCoupon', now), 0, 'removing a code is not limited by attempts');
+  assert.equal(rateLimit('198.51.100.21', 'ApplyCoupon', now), 0, 'another IP is unaffected');
+});
+
 test('forwards an allowed request unchanged, with the server token and customer token', async () => {
   const realFetch = globalThis.fetch;
   let seen;

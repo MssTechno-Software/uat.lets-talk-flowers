@@ -12,6 +12,7 @@
     "verify": "npm run check:jsx && npm test && npm run build"
   },
   "dependencies": {
+    "@bigcommerce/checkout-sdk": "1.1002.2",
     "lucide-react": "0.546.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

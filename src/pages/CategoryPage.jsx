@@ -9,6 +9,7 @@ import { ProductListingSkeleton } from '../components/common/SkeletonLoader.jsx'
 import { Breadcrumbs, EmptyState, ErrorState } from '../components/common/StateFeedback.jsx';
 import { CategoryCard } from '../components/shop/CategoryCard.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
+import { GetWellSection } from '../components/shop/GetWellSection.jsx';
 import { getCategory } from '../data/navigation.js';
 import { MEDIA } from '../data/media.js';
 import { useAsync } from '../utils/useAsync.js';
@@ -27,7 +28,6 @@ const OCCASION_IMAGES = {
   valentines: MEDIA.blushBouquet,
   congratulations: MEDIA.bridalBouquet,
   'new-baby': MEDIA.pinkBouquet,
-  'get-well': MEDIA.liliesRoses,
   corporate: MEDIA.bridalBouquet,
   'sympathy-funerals': MEDIA.bannerSympathyWhite,
   thanksgiving: MEDIA.amaryllis,
@@ -52,8 +52,7 @@ const OCCASION_CARDS = [
   { id: 'love-and-romance', name: 'Love & Romance', image: OCCASION_IMAGES.valentines.src, to: '/valentines' },
   { id: 'congratulations', name: 'Congratulations', image: OCCASION_IMAGES.congratulations.src, to: '/congratulations' },
   { id: 'new-baby', name: 'New Baby', image: OCCASION_IMAGES['new-baby'].src, to: '/new-baby' },
-  { id: 'get-well', name: 'Get Well', image: OCCASION_IMAGES['get-well'].src, to: '/get-well' },
-  { id: 'corporate', name: 'Corporate', image: OCCASION_IMAGES.corporate.src, to: '/corporate' },
+    { id: 'corporate', name: 'Corporate', image: OCCASION_IMAGES.corporate.src, to: '/corporate' },
   {
     id: 'sympathy-funerals',
     name: 'Sympathy & Funerals',
@@ -252,6 +251,8 @@ export default function CategoryPage() {
   const { category: top, sub } = useParams();
   const path = sub ? `${top}/${sub}` : top;
   const isSympathyPage = path === 'sympathy-funerals';
+  // Love & Romance (/valentines) also shows a separate Get Well section below its listing.
+  const isLoveRomancePage = path === 'valentines';
   // Paths not described in navigation.js may still be BigCommerce categories (e.g. subcategories).
   const category = getCategory(path) ?? {
     label: '',
@@ -441,6 +442,7 @@ export default function CategoryPage() {
                 </div>
               </>
             )}
+            {isLoveRomancePage && <GetWellSection />}
             {import.meta.env.DEV && unavailable.length > 0 && (
               <p className="dev-note">
                 Dev: BigCommerce returned no category for {unavailable.join(', ')} — the category tree is

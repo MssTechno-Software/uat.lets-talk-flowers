@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ChevronDown,
+  Headset,
   Heart,
   Menu,
   Search,
@@ -200,6 +201,17 @@ export function SiteHeader() {
               <Link to="/contact-us" className="ltf-contact-btn">
                 <Phone size={16} />
                 <span>Contact Us</span>
+              </Link>
+
+              {/* Mobile-only (<768px) compact Contact Us icon; hidden via CSS on tablet/desktop */}
+              <Link
+                to="/contact-us"
+                onClick={closeMegaMenu}
+                aria-label="Contact Us"
+                title="Contact Us"
+                className="ltf-icon-btn ltf-icon-contact"
+              >
+                <Headset size={19} strokeWidth={1.8} />
               </Link>
 
               <button

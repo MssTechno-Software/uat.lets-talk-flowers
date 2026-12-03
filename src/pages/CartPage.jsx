@@ -7,6 +7,7 @@ import { SafeImage } from '../components/common/SafeImage.jsx';
 import { CartWishlistSkeleton } from '../components/common/SkeletonLoader.jsx';
 import { Breadcrumbs, EmptyState } from '../components/common/StateFeedback.jsx';
 import { DELIVERY_UNAVAILABLE_MESSAGE, DeliveryCheck } from '../components/shop/DeliveryCheck.jsx';
+import { isDeliveryCoupon, PromoCode } from '../components/shop/PromoCode.jsx';
 import { BUSINESS_INFO } from '../data/site.js';
 import { useStore } from '../store/StoreContext.jsx';
 import { useDeliveryQuote } from '../store/useDeliveryQuote.js';
@@ -16,9 +17,10 @@ import { formatPrice } from '../utils/format.js';
 // and delivery option are confirmed here (BigCommerce decides availability and charges) and carry
 // over to BigCommerce's secure hosted checkout, which handles taxes and payment.
 export default function CartPage() {
-  const { cartSummary, cartLoading, cartBusy, updateQty, removeLine, checkout, customer } = useStore();
-  const { lines, subtotal, discount, isTaxIncluded, count } = cartSummary;
+  const { cartSummary, cartLoading, cartBusy, updateQty, removeLine, customer } = useStore();
+  const { lines, subtotal, isTaxIncluded, count } = cartSummary;
   const delivery = useDeliveryQuote();
+  const { totals, discounts } = delivery;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -54,7 +56,7 @@ export default function CartPage() {
       return;
     }
     stop();
-    if (delivery.canCheckout) checkout();
+    if (delivery.canCheckout) navigate('/checkout');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resume, customer, cartLoading, cartBusy, delivery.status, delivery.quoting, delivery.selected?.entityId]);
 
@@ -76,7 +78,7 @@ export default function CartPage() {
     // The customer may still be loading on first visit: confirm a saved session before redirecting.
     const signedIn = customer || (getCustomerToken() && (await getCustomer().catch(() => null)));
     if (signedIn) {
-      checkout();
+      navigate('/checkout'); // on-site checkout (BigCommerce embedded checkout)
       return;
     }
     const { address, selected } = delivery;
@@ -190,35 +192,93 @@ export default function CartPage() {
                   <ShoppingBag size={20} className="is-olive" />
                   <span>Order Summary</span>
                 </h2>
+                <PromoCode delivery={delivery} cartBusy={cartBusy} />
+                {/* Every amount here comes from BigCommerce. Delivery, taxes and the total are calculated by
+                    BigCommerce for the confirmed delivery address (see useDeliveryQuote `totals`). */}
                 <dl className="cart-summary-dl">
-                  {discount > 0 && (
-                    <div>
-                      <dt>Discounts</dt>
-                      <dd>−{formatPrice(discount)}</dd>
-                    </div>
-                  )}
                   <div>
                     <dt>Subtotal</dt>
-                    <dd className="tabular-price">{formatPrice(subtotal)}</dd>
+                    {/* BigCommerce's checkout subtotal (before order discounts and coupons, which are listed
+                        below, as in BigCommerce's own checkout). cart.amount is only a fallback while the
+                        checkout loads: it already has those discounts taken off, so none are listed then. */}
+                    <dd className="tabular-price">
+                      {formatPrice(totals ? totals.subtotal : discounts?.subtotal ?? subtotal)}
+                    </dd>
                   </div>
                   <div>
                     <dt>Delivery</dt>
-                    {delivery.status === 'ready' ? (
-                      <dd className="tabular-price">
-                        {delivery.selected.cost.value === 0 ? 'Free' : formatPrice(delivery.selected.cost.value)}
-                      </dd>
+                    {totals ? (
+                      <dd className="tabular-price">{totals.delivery === 0 ? 'Free' : formatPrice(totals.delivery)}</dd>
                     ) : (
-                      <dd className="is-muted">{deliveryCost}</dd>
+                      <dd className="is-muted">{deliveryCost ?? 'Calculating…'}</dd>
                     )}
                   </div>
-                  <div>
-                    <dt>Taxes</dt>
-                    <dd className="is-muted">{isTaxIncluded ? 'Included' : 'Calculated at checkout'}</dd>
-                  </div>
+                  {totals?.handling > 0 && (
+                    <div>
+                      <dt>Handling</dt>
+                      <dd className="tabular-price">{formatPrice(totals.handling)}</dd>
+                    </div>
+                  )}
+                  {discounts?.automatic > 0 && (
+                    <div>
+                      <dt>Promotions</dt>
+                      <dd className="tabular-price is-discount">−{formatPrice(discounts.automatic)}</dd>
+                    </div>
+                  )}
+                  {discounts?.coupons.map((c) => {
+                    const amount = c.discountedAmount?.value ?? 0;
+                    return (
+                      <div key={c.code}>
+                        <dt>Promo code ({c.code})</dt>
+                        {isDeliveryCoupon(c) ? (
+                          // Already taken off the delivery charge above — not subtracted twice.
+                          <dd className="is-muted">Applied to delivery</dd>
+                        ) : amount > 0 && c.status !== 'STAGED' ? (
+                          <dd className="tabular-price is-discount">−{formatPrice(amount)}</dd>
+                        ) : (
+                          <dd className="is-muted">Not yet applicable</dd>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {totals ? (
+                    totals.taxes.length > 1 ? (
+                      totals.taxes.map((t) => (
+                        <div key={t.name}>
+                          <dt>{t.name}</dt>
+                          <dd className="tabular-price">{formatPrice(t.amount.value)}</dd>
+                        </div>
+                      ))
+                    ) : (
+                      <div>
+                        <dt>{totals.taxes[0]?.name && totals.taxes[0].name !== 'Tax' ? totals.taxes[0].name : 'Taxes'}</dt>
+                        <dd className="tabular-price">
+                          {isTaxIncluded ? `Included (${formatPrice(totals.taxTotal)})` : formatPrice(totals.taxTotal)}
+                        </dd>
+                      </div>
+                    )
+                  ) : (
+                    <div>
+                      <dt>Taxes</dt>
+                      <dd className="is-muted">
+                        {delivery.status === 'not-needed' ? 'Calculated at checkout' : 'Calculated for your delivery address'}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
-                <div className="cart-summary-total">
-                  <span>Subtotal (CAD)</span>
-                  <span className="cart-summary-amount tabular-price">{formatPrice(subtotal)}</span>
+                <div className={`cart-summary-total${totals ? '' : ' is-pending'}`} aria-live="polite">
+                  <span>Total (CAD)</span>
+                  {totals ? (
+                    <span className="cart-summary-amount tabular-price">{formatPrice(totals.grandTotal)}</span>
+                  ) : (
+                    <span className="cart-summary-pending">
+                      {delivery.status === 'loading' || delivery.status === 'checking'
+                        ? 'Calculating…'
+                        : delivery.status === 'not-needed'
+                          ? 'Shown at checkout'
+                          : 'Confirm delivery to see your total'}
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -240,8 +300,8 @@ export default function CartPage() {
                 <div className="cart-trust">
                   <ShieldCheck size={16} className="is-olive cart-trust-icon" />
                   <p>
-                    Your delivery address and delivery option carry over to our secure BigCommerce checkout, where
-                    payment is completed. Need rush same-day assistance? Call <strong>{BUSINESS_INFO.phone}</strong>.
+                    Your delivery address and delivery option carry over to our secure checkout, where payment is
+                    completed by BigCommerce. Need rush same-day assistance? Call <strong>{BUSINESS_INFO.phone}</strong>.
                   </p>
                 </div>
               </aside>

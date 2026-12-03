@@ -76,7 +76,7 @@ other unknown paths to `/index.html`. For example:
 | Products, prices, photos, descriptions, stock, product options (e.g. "Date of Delivery") | BigCommerce |
 | Categories, category banners, collection chips, mega-menu product columns, Christmas carousel | BigCommerce categories (see below) |
 | Cart (add, quantity, remove, options) | BigCommerce cart; its id is kept in the browser |
-| Checkout, delivery fees, taxes & payment | BigCommerce hosted checkout |
+| Checkout, delivery fees, taxes & payment | BigCommerce checkout embedded on `/checkout` (see below) |
 | Sign in / create account / order history | BigCommerce customers |
 | Wishlist | BigCommerce customer wishlist when signed in; the browser for guests (merged into the account on sign-in) |
 | Newsletter (footer and homepage) | BigCommerce newsletter subscribers |
@@ -96,6 +96,61 @@ Fix in the control panel: **Products › Product Categories**, switch to the Rea
 the categories (with the same URLs, e.g. `/christmas-holidays/`, `/birthday/`) and assign products. Also give the
 categories images (used for the category cards and banners) and make the wedding / funeral subcategories visible.
 Everything appears automatically once the API returns the categories.
+
+### Checkout — action needed in BigCommerce
+
+`/checkout` (`src/pages/CheckoutPage.jsx`) shows **BigCommerce's own checkout inside this site** using the official
+Checkout SDK (`embedCheckout`). BigCommerce does the shipping address and delivery options (its shipping zones,
+prefilled from the bag's delivery check), "billing same as shipping", taxes, promotions, totals and payment through
+the configured gateway (Moneris). Card details go into BigCommerce/Moneris fields and never touch this site's code.
+The page shows "order confirmed" only after BigCommerce reports the checkout complete **and** the cart is gone
+**and** the customer's newest order was placed during this checkout.
+
+**Why it does not load today (verified):** every BigCommerce response for this store — including the checkout URL
+returned for embedding (`https://letstalkflowers.ca/session-sync` → `/embedded-checkout`) and the permanent
+`store-<hash>.mybigcommerce.com` domain — carries `X-Frame-Options: deny`. That is the store's own setting
+(Settings › Security & Privacy › Advanced Security Settings › X-Frame-Options = **Deny**), and it makes every browser
+refuse to show BigCommerce's checkout inside any other site. BigCommerce then reports no error; the frame just never
+loads. Channel 1's site URL and checkout URL are also both `https://letstalkflowers.ca` (the old site).
+
+Admin steps (Channel 1 stays Channel 1 — no new channel, no payment/shipping changes; needs approval first):
+
+1. X-Frame-Options: change it from **Deny** to **Allow from URL** with this React site's exact origin
+   (or disable it). Without this, embedded checkout cannot work on any domain.
+2. Domains (only when this React site takes over the public domain): Channel 1's site URL = this site's domain, and
+   Channel 1's checkout URL = a subdomain of it, e.g. `https://checkout.letstalkflowers.ca`, with the DNS record
+   BigCommerce asks for. Checkout on the same site is required for Safari and browsers that block third-party
+   cookies. This moves the old Stencil storefront off the main domain, so plan it as the go-live cutover.
+3. If the checkout domain is not one of `letstalkflowers.ca`, `checkout.letstalkflowers.ca` or `*.mybigcommerce.com`,
+   add it to `connect-src` and `frame-src` in the Content-Security-Policy in `vercel.json`.
+4. Customer sign-in: customers sign in on this site (Storefront GraphQL); the checkout URL created for them carries
+   their session.
+
+**Hosted-checkout fallback:** while embedding fails, `/checkout` offers BigCommerce's hosted checkout. Once embedded
+checkout is verified working, set the Vercel environment variable `VITE_CHECKOUT_HOSTED_FALLBACK=false` and
+redeploy: shoppers then get "Try again" / call-us instead and never leave this site.
+
+**Totals:** the bag's order summary shows BigCommerce's checkout totals for the confirmed delivery address — subtotal,
+delivery, discounts/coupons, taxes (store tax settings, by destination) and `grandTotal`. No tax or fee is calculated
+in this code. Until delivery is confirmed the total shows a pending state instead of a partial amount. Note: the
+store's tax settings currently do not tax the delivery charge (e.g. $75 + $29 delivery to L0H → tax $9.75 = 13% of
+$75) — confirm with your accountant; change it only in BigCommerce (Settings › Tax).
+
+Test a full order (and a declined card) with Moneris test mode or a non-production store before go-live.
+
+### Order tracking
+
+Same journey as the live site: customers **sign in** to see their orders (the live site has no guest/order-number
+lookup, so neither does this one). `/order-tracking` lists the signed-in customer's orders; `/account/orders/:id`
+shows one order; Account › Order History links to both.
+
+- Data comes only from BigCommerce `customer.orders` (Storefront GraphQL, through `/api/graphql` with the customer's
+  own session token), so a customer can only ever see their own orders. `site.order` is deliberately not used. No
+  order data is stored by this site, and no new API token or scope is needed.
+- Status, shipments, carrier, tracking number and tracking link are exactly what staff enter in BigCommerce
+  (Orders › Ship items). Unshipped orders show "Your order is being prepared."; shipped orders without a tracking
+  number say so instead of inventing one. Wording lives in `src/utils/orderTracking.js`.
+- BigCommerce still sends all order / shipment emails as before.
 
 ## Not connected
 

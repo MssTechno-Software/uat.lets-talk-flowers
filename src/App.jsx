@@ -14,6 +14,11 @@ import { ProductQuickViewModal } from './components/shop/ProductQuickViewModal.j
 const HomePage = lazy(() => import('./pages/HomePage.jsx'));
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
 const CartPage = lazy(() => import('./pages/CartPage.jsx'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'));
+const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage.jsx'));
+const OrderDetailPage = lazy(() =>
+  import('./pages/OrderTrackingPage.jsx').then((m) => ({ default: m.OrderDetailPage })),
+);
 const CategoryPage = lazy(() => import('./pages/CategoryPage.jsx'));
 const EventsPage = lazy(() => import('./pages/EventsPage.jsx'));
 const GiftCardsPage = lazy(() => import('./pages/GiftCardsPage.jsx'));
@@ -75,8 +80,11 @@ export default function App() {
             <Route path="/product/:slug" element={<ProductPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/cart" element={<CartPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/wishlist" element={<WishlistPage />} />
             <Route path="/account" element={<AccountPage />} />
+            <Route path="/account/orders/:orderId" element={<OrderDetailPage />} />
+            <Route path="/order-tracking" element={<OrderTrackingPage />} />
             <Route path="/events" element={<EventsPage />} />
             <Route path="/gift-cards" element={<GiftCardsPage />} />
             <Route path="/about-us" element={<AboutPage />} />

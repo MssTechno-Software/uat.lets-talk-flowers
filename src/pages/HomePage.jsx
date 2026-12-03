@@ -74,12 +74,6 @@ const HOME_OCCASIONS = [
     to: '/new-baby',
   },
   {
-    id: 'get-well',
-    name: 'Get Well',
-    image: MEDIA.liliesRoses.src,
-    to: '/get-well',
-  },
-  {
     id: 'corporate',
     name: 'Corporate',
     image: MEDIA.bridalBouquet.src,

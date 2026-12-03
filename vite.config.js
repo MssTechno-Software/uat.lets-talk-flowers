@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 
 // The BigCommerce storefront token is a server-side secret. It is read here from .env.local
 // (no VITE_ prefix, so it is never bundled into the browser code) and attached by the dev /
@@ -40,6 +41,18 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    resolve: {
+      alias: {
+        // Just the Embedded Checkout part of the official BigCommerce Checkout SDK (pinned in package.json):
+        // the same module BigCommerce's CDN loader serves for embedded checkout, ~15 KB instead of the
+        // full SDK. The package doesn't list this file in its "exports", hence the explicit path.
+        'bigcommerce-embedded-checkout': fileURLToPath(
+          new URL('./node_modules/@bigcommerce/checkout-sdk/dist/esm/embedded-checkout.js', import.meta.url),
+        ),
+      },
+    },
+    // Pre-bundle it in dev so its CommonJS dependencies (lodash.merge, iframe-resizer…) get ESM interop.
+    optimizeDeps: { include: ['bigcommerce-embedded-checkout'] },
     server: { proxy },
     preview: { proxy },
   };

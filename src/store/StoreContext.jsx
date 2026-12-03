@@ -70,6 +70,35 @@ function summarize(cart) {
 
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
+/** Promo codes applied to a cart's checkout ([] if none or it can't be read). */
+const appliedCouponCodes = (cartId) =>
+  cartId
+    ? bc
+        .getCheckoutShipping(cartId)
+        .then((co) => (co?.coupons ?? []).map((c) => c.code))
+        .catch(() => [])
+    : Promise.resolve([]);
+
+/**
+ * Signing in can move the bag to the customer's account cart (a different cart id). Promo codes
+ * belong to the old cart, so apply them to the new one; BigCommerce re-checks each code for the
+ * signed-in customer. Returns the codes that could not be carried over.
+ */
+async function carryOverCoupons(codes, newCartId) {
+  if (!codes.length) return [];
+  const present = await appliedCouponCodes(newCartId);
+  const failed = [];
+  for (const code of codes) {
+    if (present.some((p) => p.toUpperCase() === code.toUpperCase())) continue;
+    try {
+      await bc.applyCoupon(newCartId, code);
+    } catch {
+      failed.push(code);
+    }
+  }
+  return failed;
+}
+
 const StoreContext = createContext(null);
 const StoreEffectsContext = createContext(null);
 
@@ -120,6 +149,19 @@ export function StoreProvider({ children }) {
       setTimeout(() => dismissToast(id), kind === 'error' ? 6000 : 3000);
     },
     [dismissToast],
+  );
+
+  /** Promo codes that didn't carry over to the account's bag after sign-in. */
+  const notifyLostCoupons = useCallback(
+    (codes) => {
+      if (!codes.length) return;
+      notify(
+        `Promo code ${codes.join(', ')} couldn’t be applied to your account’s bag. Please re-enter it in your bag.`,
+        { to: '/cart', label: 'View bag' },
+        'error',
+      );
+    },
+    [notify],
   );
 
   // ---------------------------------------------------------------- fly-to-icon
@@ -375,6 +417,17 @@ export function StoreProvider({ children }) {
 
       removeLine: (line) => runCart(() => bc.deleteCartLineItem(cartId, line.lineId)),
 
+      /** Reloads the cart from BigCommerce (e.g. after a promo code changed its amounts). */
+      refreshCart: async () => {
+        if (!cartId) return;
+        try {
+          const c = await bc.getCart(cartId);
+          if (c) setCart(c);
+        } catch {
+          // keep showing the current cart; the next change reloads it
+        }
+      },
+
       /** Sends the shopper to BigCommerce's secure hosted checkout. */
       checkout: async () => {
         setCartBusy(true);
@@ -387,11 +440,19 @@ export function StoreProvider({ children }) {
         }
       },
 
+      /** After BigCommerce confirms the order: the cart became an order, so forget it here too. */
+      clearCompletedCart: () => {
+        setCart(null);
+        setCartId(null);
+      },
+
       // ---- customer account (BigCommerce)
       login: async (email, password) => {
+        const codes = await appliedCouponCodes(cartId);
         const result = await bc.login(email, password, cartId);
         setCustomer(result.customer);
         if (result.cartId) {
+          if (result.cartId !== cartId) notifyLostCoupons(await carryOverCoupons(codes, result.cartId));
           setCartId(result.cartId);
           setCart(await bc.getCart(result.cartId));
         }
@@ -399,10 +460,12 @@ export function StoreProvider({ children }) {
       },
       register: async (details) => {
         await bc.registerCustomer(details);
+        const codes = await appliedCouponCodes(cartId);
         const result = await bc.login(details.email, details.password, cartId);
         setCustomer(result.customer);
         // Same as login: BigCommerce merges the guest bag into the new account's cart.
         if (result.cartId) {
+          if (result.cartId !== cartId) notifyLostCoupons(await carryOverCoupons(codes, result.cartId));
           setCartId(result.cartId);
           setCart(await bc.getCart(result.cartId));
         }
@@ -423,6 +486,7 @@ export function StoreProvider({ children }) {
     cartBusy,
     customer,
     notify,
+    notifyLostCoupons,
     dismissToast,
     wishlistBump,
     cartBump,

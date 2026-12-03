@@ -8,6 +8,7 @@ import { SafeImage } from '../components/common/SafeImage.jsx';
 import { ProductDetailsSkeleton, ProductGridSkeleton } from '../components/common/SkeletonLoader.jsx';
 import { Breadcrumbs, EmptyState, ErrorState } from '../components/common/StateFeedback.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
+import { FloralAvailabilityNote } from '../components/shop/FloralAvailabilityNote.jsx';
 import { initialOptionValues, optionsToInput, ProductOptionFields, validateOptions } from '../components/shop/ProductOptions.jsx';
 import { useStore } from '../store/StoreContext.jsx';
 import { formatPrice } from '../utils/format.js';
@@ -223,6 +224,8 @@ function ProductDetail({ product }) {
             </div>
 
             {paragraphs[0] && <p className="pdp-short">{paragraphs[0]}</p>}
+
+            <FloralAvailabilityNote />
 
             {product.inStock ? (
               <div className="pdp-cta-row">

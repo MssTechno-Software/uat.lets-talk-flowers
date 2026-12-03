@@ -128,6 +128,9 @@ function OrderHistory() {
                 <th>Items</th>
                 <th>Status</th>
                 <th>Total</th>
+                <th>
+                  <span className="sr-only">Tracking</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -138,11 +141,21 @@ function OrderHistory() {
                   <td>{o.totalProductQuantity}</td>
                   <td>{o.status.label}</td>
                   <td className="tabular-price">{formatPrice(o.totalIncTax.value)}</td>
+                  <td>
+                    <Link to={`/account/orders/${o.entityId}`} className="acc-track-link" aria-label={`Track order #${o.entityId}`}>
+                      Track
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+      {orders.data?.length > 0 && (
+        <Link to="/order-tracking" className="acc-track-all">
+          Track all orders →
+        </Link>
       )}
     </section>
   );

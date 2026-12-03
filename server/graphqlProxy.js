@@ -21,10 +21,11 @@ const MAX_BODY_BYTES = 100_000;
 export const ALLOWED_OPERATIONS = new Set([
   // queries
   'All', 'Cart', 'CategoryByPath', 'CategoryCovers', 'CheckoutShipping', 'ContactPage', 'Countries',
-  'Home', 'Me', 'Orders', 'ProductByPath', 'ProductsByIds', 'Search', 'Tree', 'Wishlists',
+  'Home', 'Me', 'OrderDetails', 'Orders', 'OrdersTracking', 'ProductByPath', 'ProductsByIds', 'Search', 'Tree',
+  'Wishlists',
   // mutations
-  'AddConsignments', 'AddItems', 'AddWishlistItems', 'Checkout', 'CreateCart', 'CreateWishlist',
-  'DeleteItem', 'DeleteWishlistItems', 'Login', 'Logout', 'Register', 'SelectShipping', 'SubmitQuote',
+  'AddConsignments', 'AddItems', 'AddWishlistItems', 'ApplyCoupon', 'Checkout', 'CreateCart', 'CreateWishlist',
+  'DeleteItem', 'DeleteWishlistItems', 'Login', 'Logout', 'Register', 'RemoveCoupon', 'SelectShipping', 'SubmitQuote',
   'Subscribe', 'UpdateConsignment', 'UpdateItem',
 ]);
 
@@ -92,8 +93,8 @@ export function checkOperation(payload) {
 // Rate limiting (per client IP, per server instance)
 //
 // Best-effort protection against abuse of the private token: brute-forcing logins, mass account
-// creation, and spamming the newsletter / quote-request email. Limits are generous for real
-// shoppers. Serverless instances don't share memory, so for hard guarantees also enable your
+// creation, spamming the newsletter / quote-request email, and guessing promo codes. Limits are
+// generous for real shoppers. Serverless instances don't share memory, so for hard guarantees also enable your
 // host's rate limiting / firewall (e.g. Vercel Firewall rules on /api/graphql).
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMITS = {
@@ -101,6 +102,7 @@ const LIMITS = {
   Register: 5,
   Subscribe: 5,
   SubmitQuote: 5,
+  ApplyCoupon: 10, // promo code attempts (stops code guessing)
   '*': 600, // all operations combined
 };
 const hits = new Map(); // `${ip}|${bucket}` -> { count, resetAt }
