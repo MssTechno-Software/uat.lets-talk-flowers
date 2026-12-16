@@ -17,10 +17,11 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const CONFETTI = ['#F4B8C6', '#E58CA5', '#F2D08A', '#D9A955', '#FFF1DE', '#C9607E'];
 
-function makeBalloon(w, h, colors, initial) {
+function makeBalloon(w, h, colors, initial, text = null) {
   const left = Math.random() < 0.5;
   const small = w < 700;
-  const r = (small ? rand(11, 17) : rand(16, 28));
+  // Lettered balloons are a little fuller so their message stays legible.
+  const r = text ? (small ? rand(17, 21) : rand(25, 31)) : (small ? rand(11, 17) : rand(16, 28));
   return {
     kind: 'balloon',
     // Both sides of the composition, never across the copy column: on wide heroes the "left" lane
@@ -34,6 +35,7 @@ function makeBalloon(w, h, colors, initial) {
     sway: rand(0.4, 1.1),
     phase: rand(0, Math.PI * 2),
     colors: pick(colors),
+    text,
   };
 }
 
@@ -151,6 +153,40 @@ function drawBalloon(ctx, b) {
   ctx.beginPath();
   ctx.ellipse(x - r * 0.36, y - r * 0.46, r * 0.16, r * 0.3, -0.5, 0, Math.PI * 2);
   ctx.fill();
+  if (b.text) drawBalloonText(ctx, b);
+}
+
+// Balloon lettering (e.g. "Happy" / "Birthday"): the hero's script face, one word per line,
+// each line shrunk to fit inside the balloon, inked in a deep shade of the balloon's own colour.
+const BALLOON_FONT = "'Great Vibes', 'Alex Brush', cursive";
+function shade(hex, amount) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = (v) => Math.round(v * (1 - amount));
+  return `rgb(${c((n >> 16) & 255)}, ${c((n >> 8) & 255)}, ${c(n & 255)})`;
+}
+function drawBalloonText(ctx, b) {
+  const { x, y, r, text } = b;
+  const lines = Array.isArray(text) ? text : [text];
+  const maxWidth = r * 1.5;
+  const lineHeight = r * 0.56;
+  const top = y - ((lines.length - 1) * lineHeight) / 2 + r * 0.06;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = shade(b.colors[1], 0.58);
+  ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+  ctx.shadowBlur = 2;
+  lines.forEach((line, i) => {
+    let size = r * 0.68;
+    ctx.font = `${size}px ${BALLOON_FONT}`;
+    const width = ctx.measureText(line).width;
+    if (width > maxWidth) {
+      size *= maxWidth / width;
+      ctx.font = `${size}px ${BALLOON_FONT}`;
+    }
+    ctx.fillText(line, x, top + i * lineHeight);
+  });
+  ctx.restore();
 }
 
 function drawPetal(ctx, p) {
@@ -307,7 +343,7 @@ export function OccasionAnimationLayer({ recipe, className = '' }) {
       items = [];
       fx = [];
       hovered = null;
-      for (let i = 0; i < Math.round((recipe.balloons ?? 0) * scale); i += 1) items.push(makeBalloon(w, h, recipe.balloonColors, true));
+      for (let i = 0; i < Math.round((recipe.balloons ?? 0) * scale); i += 1) items.push(makeBalloon(w, h, recipe.balloonColors, true, recipe.balloonText));
       for (let i = 0; i < Math.round((recipe.petals ?? 0) * scale); i += 1) items.push(makePetal(w, h, recipe.petalColors, true));
       for (let i = 0; i < Math.round((recipe.hearts ?? 0) * scale); i += 1) items.push(makeHeart(w, h, heartColors, true));
       for (let i = 0; i < Math.round((recipe.glow ?? 0) * scale); i += 1) items.push(makeGlow(w, h, true, recipe.glowHues));
@@ -440,7 +476,7 @@ export function OccasionAnimationLayer({ recipe, className = '' }) {
                 fx.push(ring(it.x, it.y, it.r * 1.1, 'rgba(255, 255, 255, 0.85)', 0.4), ring(it.x, it.y, it.r * 0.8, it.colors[1], 0.55), ...shards(it, 7));
                 fadingSparks(it.x, it.y, small ? 5 : 8, it.r * 1.6, '#FFF4DC');
                 if (hovered === it) hovered = null;
-                keep.push(makeBalloon(w, h, recipe.balloonColors, false));
+                keep.push(makeBalloon(w, h, recipe.balloonColors, false, recipe.balloonText));
                 break;
               }
               ctx.save();
@@ -460,7 +496,7 @@ export function OccasionAnimationLayer({ recipe, className = '' }) {
             ctx.globalAlpha = 0.92;
             drawBalloon(ctx, it);
             ctx.globalAlpha = 1;
-            keep.push(it.y < -it.r * 4 ? makeBalloon(w, h, recipe.balloonColors, false) : it);
+            keep.push(it.y < -it.r * 4 ? makeBalloon(w, h, recipe.balloonColors, false, recipe.balloonText) : it);
             break;
           }
           case 'petal': {

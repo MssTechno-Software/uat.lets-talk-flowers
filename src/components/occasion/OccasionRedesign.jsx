@@ -8,6 +8,7 @@ import { categoryMeta, categoryTitle } from '../../seo/core.js';
 import { Seo } from '../../seo/Seo.jsx';
 import { useAsync } from '../../utils/useAsync.js';
 import { OccasionHero } from './OccasionHero.jsx';
+import { orderSections } from './sectionOrder.js';
 import {
   COLLECTION_SORTS,
   CareCards,
@@ -47,7 +48,7 @@ function CompleteCollection({ config, featured }) {
   const copy = config.copy.collection;
 
   return (
-    <section className="ocx-section is-collection" aria-labelledby={`ocx-${config.key}-collection`}>
+    <section id="ocx-shop" className="ocx-section is-collection" aria-labelledby={`ocx-${config.key}-collection`}>
       <div className="ocx-wrap">
         <div className="ocx-collection-bar">
           <div>
@@ -75,7 +76,7 @@ function CompleteCollection({ config, featured }) {
           </label>
         </div>
         <ProductState state={state} count={8}>
-          <OccasionProductGrid products={products.slice(0, shown)} />
+          <OccasionProductGrid products={products.slice(0, shown)} eager={4} />
           <div className="ocx-more">
             {shown < products.length ? (
               <button type="button" className="ocx-btn is-outline" onClick={() => setShown((n) => n + COLLECTION_STEP)}>
@@ -124,7 +125,7 @@ export function OccasionRedesign({ config }) {
     favourites: () => {
       const copy = config.copy.favourites;
       return (
-        <section key="favourites" id="ocx-shop" className="ocx-section is-favourites">
+        <section key="favourites" className="ocx-section is-favourites">
           <div className="ocx-wrap">
             <SectionHead kicker={copy.kicker} title={copy.title} text={copy.text} />
             <ProductState state={featured} count={FAVOURITES}>
@@ -210,7 +211,7 @@ export function OccasionRedesign({ config }) {
       <div className="ocx-wrap ocx-crumbs">
         <Breadcrumbs items={[{ label: config.title }]} />
       </div>
-      {config.sections.map((id) => blocks[id]?.())}
+      {orderSections(config.sections).map((id) => blocks[id]?.())}
     </div>
   );
 }

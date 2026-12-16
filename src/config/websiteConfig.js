@@ -1,7 +1,6 @@
-// store or BigCommerce data with browser storage.
 export const websiteConfig = {
-  activeTheme: 'newyear', // 'christmas' | 'newyear' | 'default'
-  
+  activeTheme: 'christmas', // 'christmas' | 'newyear' | 'default'
+
   useAutomaticTheme: false,
   automaticThemeSchedule: [
     // Dates are inclusive, use YYYY-MM-DD. Set useAutomaticTheme to true to enable.
@@ -10,10 +9,10 @@ export const websiteConfig = {
   ],
   occasions: {
     birthday: true,
-    wedding:true,
-    love: true,
-    sympathy: true,
-    romance: true,
+    wedding: false,
+    love: false,
+    sympathy: false,
+    romance: false,
   },
 };
 

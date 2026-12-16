@@ -44,6 +44,7 @@ export const OCCASION_PAGES = {
         ['#F6C4CF', '#C9607E'],
         ['#F2DDB0', '#B98A3B'],
       ],
+      balloonText: ['Happy', 'Birthday'], // lettering on every hero balloon
       confetti: true,
       sparkles: 22,
       petals: 6,
