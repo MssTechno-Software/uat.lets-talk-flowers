@@ -9,6 +9,8 @@ import { NewsletterPopup } from './components/forms/NewsletterPopup.jsx';
 import { SiteFooter } from './components/layout/SiteFooter.jsx';
 import { SiteHeader } from './components/layout/SiteHeader.jsx';
 import { ProductQuickViewModal } from './components/shop/ProductQuickViewModal.jsx';
+import { Seo } from './seo/Seo.jsx';
+import { isPrivatePath, privatePageMeta } from './seo/core.js';
 
 // Pages are loaded on demand (as on the original site) to keep the first download small.
 const HomePage = lazy(() => import('./pages/HomePage.jsx'));
@@ -30,20 +32,26 @@ const WishlistPage = lazy(() => import('./pages/WishlistPage.jsx'));
 const AboutPage = lazy(() => import('./pages/InfoPages.jsx').then((m) => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
 const DeliveryPage = lazy(() => import('./pages/InfoPages.jsx').then((m) => ({ default: m.DeliveryPage })));
+const BlogPage = lazy(() => import('./pages/BlogPage.jsx'));
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage.jsx'));
 const FlowerGalleryPage = lazy(
   () => import('./pages/FlowerGalleryPage.jsx')
 );
+const OccasionLandingPage = lazy(() => import('./pages/OccasionLandingPage.jsx'));
 /** First-visit loader from the original site: shown until the page has loaded and painted. */
 function useInitialBoot() {
   const [booting, setBooting] = useState(true);
   useEffect(() => {
     let cancelled = false;
+    const MIN_LOADER_MS = 2000;
+    const minDelay = new Promise((resolve) => setTimeout(resolve, MIN_LOADER_MS));
     (async () => {
       try {
         if (document.readyState !== 'complete') {
           await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
         }
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await minDelay;
       } finally {
         if (!cancelled) setBooting(false);
       }
@@ -63,6 +71,8 @@ export default function App() {
     <div className="ltf-app">
       {booting && <PageLoader />}
       <ScrollToTop />
+      {/* Cart, checkout, account, wishlist, order tracking and search results: kept out of search engines. */}
+      {isPrivatePath(pathname) && <Seo meta={privatePageMeta(pathname)} />}
       <a href="#main" className="skip-link">Skip to content</a>
       <SiteHeader />
       <main id="main" className="ltf-main">
@@ -95,6 +105,13 @@ export default function App() {
               element={<FlowerGalleryPage />}
             />
             <Route path="/policies/:slug" element={<PolicyPage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/birthday" element={<OccasionLandingPage occasion="birthday" />} />
+            <Route path="/weddings" element={<OccasionLandingPage occasion="wedding" />} />
+            <Route path="/valentines" element={<OccasionLandingPage occasion="love" />} />
+            <Route path="/sympathy-funerals" element={<OccasionLandingPage occasion="sympathy" />} />
+            <Route path="/romance" element={<OccasionLandingPage occasion="romance" />} />
             {/* Category pages: /birthday, /occasions … and any other BigCommerce category URL */}
             <Route path="/:category" element={<CategoryPage />} />
             <Route path="/:category/:sub" element={<CategoryPage />} />

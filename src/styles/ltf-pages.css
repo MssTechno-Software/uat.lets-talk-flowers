@@ -3,6 +3,17 @@
    gift cards, policies) — 1:1 translation of the original pages' Tailwind classes.
    ===================================================================== */
 
+/* Progressive occasion landing pages. Product cards and product data remain shared/live. */
+.occasion-page { background: #fdfaf5; }
+.occasion-hero { position: relative; min-height: min(620px, 68vw); overflow: hidden; background: #302a27; }
+.occasion-hero-image, .occasion-hero-image picture, .occasion-hero-image img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.occasion-hero-image img { object-fit: cover; }.occasion-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(32,26,25,.84), rgba(32,26,25,.45) 54%, rgba(32,26,25,.08)); }
+.occasion-hero-copy { position: relative; z-index: 1; display: flex; min-height: inherit; max-width: 1240px; margin: auto; padding: clamp(48px, 8vw, 120px) max(24px, calc((100vw - 1180px) / 2)); flex-direction: column; justify-content: center; color: #fff; }
+.occasion-hero-copy p, .occasion-products > p { margin: 0 0 13px; color: #e8d3a0; font-size: 11px; font-weight: 800; letter-spacing: .18em; }.occasion-hero-copy h1, .occasion-products h2 { max-width: 700px; margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(42px, 6vw, 76px); font-weight: 500; line-height: 1.04; }.occasion-hero-copy span { max-width: 580px; margin-top: 20px; font-size: 17px; line-height: 1.65; }.occasion-hero-copy a, .occasion-shop-all { display: inline-flex; width: fit-content; align-items: center; gap: 8px; margin-top: 28px; padding: 14px 20px; border-radius: 999px; color: #302a27; background: #f1dfb4; text-decoration: none; }
+.occasion-products { max-width: 1180px; margin: auto; padding: clamp(56px, 8vw, 105px) 24px; }.occasion-products > p { color: #8a6a2d; }.occasion-products h2 { color: #302a27; font-size: clamp(34px, 4.4vw, 56px); }.occasion-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 38px; }.occasion-shop-all { margin-top: 34px; border: 1px solid #8a6a2d; color: #fff; background: #8a6a2d; }
+@media (max-width: 850px) { .occasion-hero { min-height: 500px; }.occasion-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .occasion-hero { min-height: 440px; }.occasion-hero-shade { background: linear-gradient(90deg, rgba(32,26,25,.82), rgba(32,26,25,.38)); }.occasion-product-grid { gap: 14px; } }
+
 .pg-white { background: #ffffff; }
 .pg-wrap { max-width: 1360px; margin: 0 auto; padding: 32px 16px; }
 .pg-wrap.is-catalog { padding-top: 28px; padding-bottom: 28px; }
@@ -935,11 +946,39 @@
 .pol-sec > * + * { margin-top: 6px; }
 .pol-h2 { font-size: 18px; line-height: calc(1.75 / 1.125); font-weight: 700; color: #5a6216; }
 .pol-sec p { font-size: 14px; color: #525654; line-height: 1.625; }
+/* Policy content blocks (Privacy Policy layout, in the site's olive / cream palette). */
+.pol-intro { font-size: 15px; line-height: 1.7; color: #3c423e; max-width: 68ch; }
+.pol-card > .pol-sec + .pol-sec { margin-top: 16px; }
+.pol-sec { background: #faf7f2; border: 1px solid #f0ebe1; border-left: 4px solid #5a6216; border-radius: 16px; padding: 18px 20px; }
+.pol-list { list-style: none; padding: 0; }
+.pol-list > li { position: relative; padding-left: 20px; font-size: 14px; color: #525654; line-height: 1.625; }
+.pol-list > li + li { margin-top: 6px; }
+.pol-list > li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #5a6216;
+}
+.pol-closing { background: #f4f0e8; border-radius: 16px; padding: 16px 20px; text-align: center; font-size: 14px; color: #525654; line-height: 1.6; }
+.pol-closing strong { color: #1f2421; }
 .pol-foot { padding-top: 16px; border-top: 1px solid #f4f0e8; font-size: 12px; color: #646865; }
 .pol-foot a { font-weight: 700; color: #5a6216; }
 .pol-foot a:hover { text-decoration: underline; }
 @media (min-width: 640px) {
   .pol-card { padding: 40px; }
+  .pol-sec { padding: 22px 26px; }
 }
+
+/* "By … you agree to our Privacy Policy" line under forms that collect personal information. */
+.privacy-consent { font-size: 12px; line-height: 1.6; color: #646865; }
+.privacy-consent a { font-weight: 700; color: #5a6216; text-decoration: underline; text-underline-offset: 2px; }
+.privacy-consent a:hover { color: #3f4510; }
+.qf-foot-notes > * + * { margin-top: 6px; }
+.nl-privacy { margin-top: 6px; }
+.co-privacy { margin-top: 12px; text-align: center; }
 
 /* ---------------- Generic product grid (old listing helpers) ---------------- */

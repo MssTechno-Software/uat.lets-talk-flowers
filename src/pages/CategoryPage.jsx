@@ -4,6 +4,8 @@ import { SlidersHorizontal, X, PhoneCall, HeartHandshake } from 'lucide-react';
 import { SORT_OPTIONS } from '../api/bigcommerce.js';
 import { listProducts } from '../api/catalog.js';
 import { PageTitle } from '../components/Common.jsx';
+import { Seo } from '../seo/Seo.jsx';
+import { categoryMeta, categoryTitle } from '../seo/core.js';
 import { SafeImage } from '../components/common/SafeImage.jsx';
 import { ProductListingSkeleton } from '../components/common/SkeletonLoader.jsx';
 import { Breadcrumbs, EmptyState, ErrorState } from '../components/common/StateFeedback.jsx';
@@ -142,6 +144,7 @@ function OccasionsLandingPage() {
   return (
     <div className="ltf pg-white animate-fade-up">
       <PageTitle title="Shop By Occasion" />
+      <Seo meta={categoryMeta('occasions')} />
 
       <main className="pg-wrap occasions-landing">
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Occasions' }]} />
@@ -247,9 +250,11 @@ function OccasionsLandingPage() {
   );
 }
 
-export default function CategoryPage() {
+// `path` lets a fixed route (e.g. /birthday, rendered through OccasionLandingPage) show the
+// same listing the `/:category` route renders for it; otherwise the path comes from the URL.
+export default function CategoryPage({ path: fixedPath } = {}) {
   const { category: top, sub } = useParams();
-  const path = sub ? `${top}/${sub}` : top;
+  const path = fixedPath ?? (sub ? `${top}/${sub}` : top);
   const isSympathyPage = path === 'sympathy-funerals';
   // Love & Romance (/valentines) also shows a separate Get Well section below its listing.
   const isLoveRomancePage = path === 'valentines';
@@ -332,7 +337,8 @@ export default function CategoryPage() {
 
   return (
     <div className={`ltf pg-white animate-fade-up${isSympathyPage ? ' sympathy-category-page' : ''}`}>
-      <PageTitle title={title} />
+      <PageTitle title={categoryTitle(path, title)} />
+      <Seo meta={categoryMeta(path, live)} />
       <div className="pg-wrap is-catalog">
         <Breadcrumbs
           items={
