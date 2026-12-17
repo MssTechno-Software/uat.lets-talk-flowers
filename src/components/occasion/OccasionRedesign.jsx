@@ -26,6 +26,7 @@ import {
 } from './OccasionSections.jsx';
 import '../../styles/occasion-redesign.css';
 import '../../styles/occasion-decor.css';
+import '../../styles/occasion-celebrations.css';
 
 // =====================================================
 // REDESIGNED OCCASION PAGE (OccasionPageLayout)

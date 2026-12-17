@@ -4,9 +4,10 @@ import { useEffect, useRef } from 'react';
 // OCCASION ANIMATION LAYER — one lightweight canvas per redesigned hero.
 //
 // Recipes come from occasionConfig (`animation`): glossy balloons rising from both sides,
-// occasional confetti bursts, twinkling sparkles, drifting petals, rising hearts, soft glowing
-// bokeh. Purely decorative (aria-hidden, no pointer events), drawn behind the hero copy.
-// Optional tap effects per occasion (`interactive`: balloons · hearts · glow · toss) are handled
+// occasional confetti bursts, twinkling sparkles, drifting petals, rising hearts, soft pastel
+// stars, soft glowing bokeh. Purely decorative (aria-hidden, no pointer events), drawn behind the
+// hero copy.
+// Optional tap effects per occasion (`interactive`: balloons · hearts · glow · toss · stars) are handled
 // by a click listener on the hero that never takes clicks meant for links, buttons or fields.
 // Performance: DPR capped at 2, the loop pauses when the hero is off screen or the tab is
 // hidden, everything is released on unmount. Reduced motion: nothing animates (one still frame
@@ -69,6 +70,23 @@ function makeHeart(w, h, colors, initial) {
   };
 }
 
+// New Baby: soft pastel stars that rise slowly, sway and twinkle. On wide heroes they stay on the
+// photo side of the composition; on phones the canvas covers only the photo.
+function makeStar(w, h, colors, initial) {
+  const small = w < 700;
+  return {
+    kind: 'star',
+    x: (small ? rand(0.04, 0.96) : rand(0.46, 0.98)) * w,
+    y: initial ? rand(0.05, 1) * h : h + 20,
+    s: small ? rand(4, 8) : rand(5, 11),
+    vy: -rand(6, 14),
+    rot: rand(0, Math.PI * 2),
+    vr: rand(-0.35, 0.35),
+    phase: rand(0, Math.PI * 2),
+    color: pick(colors),
+  };
+}
+
 function makeSpark(w, h, color) {
   return { kind: 'spark', x: rand(0, w), y: rand(0, h), s: rand(1.2, 3), phase: rand(0, Math.PI * 2), speed: rand(0.6, 1.6), color };
 }
@@ -90,7 +108,8 @@ function makeGlow(w, h, initial, hues) {
 //   balloons : pop a balloon → confetti, a burst ring, shards and sparkles; a new balloon rises later
 //   hearts   : tap a floating heart → a small burst of tiny hearts and sparkles
 //   glow     : tap a glowing light or heart → a quiet rose-gold shimmer (lower intensity)
-//   toss     : tap the photo → a gentle toss of petals with gold sparkles (wedding)
+//   toss     : tap the photo → a gentle toss of petals with gold sparkles (wedding, anniversary)
+//   stars    : tap a floating star → a tiny twinkle of pastel stars (new baby)
 
 /** Elements a tap must never be taken from (CTAs, links, form fields …). */
 const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="button"], [contenteditable="true"]';
@@ -112,6 +131,14 @@ function shards(b, n) {
     const a = rand(0, Math.PI * 2);
     const v = rand(70, 140);
     return { kind: 'shard', x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: rand(0, 6), vr: rand(-10, 10), s: b.r * rand(0.18, 0.3), life: 0, max: rand(0.45, 0.7), color: b.colors[1] };
+  });
+}
+
+function miniStars(x, y, colors, n) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 + rand(-0.3, 0.3);
+    const v = rand(35, 80);
+    return { kind: 'ministar', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, s: rand(2.5, 5), rot: rand(0, 6), vr: rand(-3, 3), life: 0, max: rand(1, 1.5), color: pick(colors) };
   });
 }
 
@@ -218,6 +245,31 @@ function drawHeart(ctx, hrt) {
   ctx.restore();
 }
 
+/** A soft, rounded five-point star with a faint glow. */
+function drawStar(ctx, st) {
+  const { s } = st;
+  ctx.save();
+  ctx.translate(st.x, st.y);
+  ctx.rotate(st.rot);
+  ctx.fillStyle = st.color;
+  ctx.strokeStyle = st.color;
+  ctx.lineWidth = s * 0.35;
+  ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+  ctx.shadowBlur = s * 1.4;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i += 1) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 ? s * 0.48 : s;
+    if (i) ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    else ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawSpark(ctx, s, t) {
   const a = 0.25 + 0.75 * Math.max(0, Math.sin(t * s.speed + s.phase));
   ctx.globalAlpha = a;
@@ -302,6 +354,16 @@ function drawEffects(ctx, list, dt) {
         drawPetal(ctx, p);
         break;
       }
+      case 'ministar': {
+        p.vx *= 0.96;
+        p.vy = p.vy * 0.96 - 10 * dt; // floats gently upward as it slows
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        ctx.globalAlpha = Math.min(1, (1 - t) * 1.8) * 0.95;
+        drawStar(ctx, p);
+        break;
+      }
       default:
     }
     ctx.restore();
@@ -346,6 +408,7 @@ export function OccasionAnimationLayer({ recipe, className = '' }) {
       for (let i = 0; i < Math.round((recipe.balloons ?? 0) * scale); i += 1) items.push(makeBalloon(w, h, recipe.balloonColors, true, recipe.balloonText));
       for (let i = 0; i < Math.round((recipe.petals ?? 0) * scale); i += 1) items.push(makePetal(w, h, recipe.petalColors, true));
       for (let i = 0; i < Math.round((recipe.hearts ?? 0) * scale); i += 1) items.push(makeHeart(w, h, heartColors, true));
+      for (let i = 0; i < Math.round((recipe.stars ?? 0) * scale); i += 1) items.push(makeStar(w, h, recipe.starColors, true));
       for (let i = 0; i < Math.round((recipe.glow ?? 0) * scale); i += 1) items.push(makeGlow(w, h, true, recipe.glowHues));
       for (let i = 0; i < Math.round((recipe.sparkles ?? 0) * scale); i += 1) items.push(makeSpark(w, h, sparkColor));
     };
@@ -387,6 +450,11 @@ export function OccasionAnimationLayer({ recipe, className = '' }) {
           fx.push(...tossPetals(x, y, recipe.petalColors, small ? 9 : 14));
           fadingSparks(x, y, small ? 4 : 6, 30);
           break;
+        case 'stars':
+          fx.push(...miniStars(target.x, target.y, recipe.starColors, small ? 7 : 10), ring(target.x, target.y, target.s * 1.6, 'rgba(160, 196, 232, 0.6)', 0.7));
+          fadingSparks(target.x, target.y, 4, 20);
+          target.done = true; // the tapped star is replaced by a new one rising from below
+          break;
         default:
       }
     }
@@ -405,6 +473,9 @@ export function OccasionAnimationLayer({ recipe, className = '' }) {
         } else if (recipe.interactive === 'hearts' && it.kind === 'heart') {
           const dd = Math.hypot(x - it.x, y - it.y);
           if (dd <= Math.max(it.s * 1.8, 22)) d = dd;
+        } else if (recipe.interactive === 'stars' && it.kind === 'star' && !it.done) {
+          const dd = Math.hypot(x - it.x, y - it.y);
+          if (dd <= Math.max(it.s * 2, 22)) d = dd;
         } else if (recipe.interactive === 'glow' && (it.kind === 'glow' || it.kind === 'heart')) {
           const dd = Math.hypot(x - it.x, y - it.y);
           if (dd <= Math.max((it.r ?? it.s) * 1.2, 22)) d = dd;
@@ -522,6 +593,20 @@ export function OccasionAnimationLayer({ recipe, className = '' }) {
             ctx.globalAlpha = 1;
             if (t >= 1 && hovered === it) hovered = null;
             keep.push(t >= 1 ? makeHeart(w, h, heartColors, false) : it);
+            break;
+          }
+          case 'star': {
+            it.phase += dt * 1.2;
+            it.y += it.vy * dt;
+            it.x += Math.sin(it.phase) * 7 * dt;
+            it.rot += it.vr * dt;
+            if (hovered === it) drawHalo(ctx, it.x, it.y, it.s * 3.4, '196, 220, 244');
+            ctx.globalAlpha = (0.55 + 0.35 * Math.sin(it.phase * 1.7)) * (hovered === it ? 1 : 0.85);
+            drawStar(ctx, it);
+            ctx.globalAlpha = 1;
+            const gone = it.done || it.y < -20;
+            if (gone && hovered === it) hovered = null;
+            keep.push(gone ? makeStar(w, h, recipe.starColors, false) : it);
             break;
           }
           case 'glow': {

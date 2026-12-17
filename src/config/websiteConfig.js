@@ -11,8 +11,10 @@ export const websiteConfig = {
     birthday: true,
     wedding: false,
     love: false,
-    sympathy: false,
+    sympathy: true,
     romance: false,
+    anniversary: false,
+    newBaby: false,
   },
 };
 

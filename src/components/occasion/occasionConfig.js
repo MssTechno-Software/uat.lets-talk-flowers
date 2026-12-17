@@ -1,6 +1,8 @@
 import { HERO_IMAGES } from '../../data/heroSlides.js';
 import { MEDIA } from '../../data/media.js';
 import { getCategory } from '../../data/navigation.js';
+import hydrangeaBouquetWebp from '../../assets/images/flower-gallery/hydrangeas/hydrangea-bouquet.webp';
+import babysBreathVaseWebp from '../../assets/images/flower-gallery/babys-breath/babys-breath-vase.webp';
 
 // =====================================================
 // REDESIGNED OCCASION PAGES — per-occasion configuration.
@@ -227,6 +229,106 @@ export const OCCASION_PAGES = {
       { title: 'For The Service', text: 'Standing sprays, wreaths and casket arrangements are sent to the funeral home.' },
       { title: 'For The Family', text: 'Vase arrangements and plants bring comfort to the home in the days after.' },
       { title: 'White & Soft Tones', text: 'White lilies and roses are traditional; soft pastels feel gentle and warm.' },
+    ],
+  },
+
+  anniversary: {
+    key: 'anniversary',
+    route: 'anniversary',
+    sources: sourcesFor('anniversary'),
+    title: 'Anniversary Flowers',
+    hero: {
+      layout: 'banner',
+      image: HERO_IMAGES.heroJustBecause,
+      imageAlt: 'Blush pink rose bouquet with a satin ribbon, a gift box, a love note and a candle',
+      eyebrow: 'CELEBRATE YOUR LOVE STORY',
+      heading: ['Celebrating', 'Love', 'Through the Years'],
+      text: 'Timeless roses in blush, champagne and ivory — thoughtful anniversary flowers to honour every chapter you have written together.',
+      cta: 'Shop Anniversary Flowers',
+      secondary: { label: 'Romantic Red Roses', to: '/search?q=red' },
+      badges: ['Hand-Selected Roses', 'Same-Day Toronto Delivery', 'Free Gift Message'],
+      keepsake: { top: 'Happy', bottom: 'Anniversary' },
+    },
+    animation: {
+      // drifting rose petals in blush · rose · champagne, with soft candle-light and gold glints
+      petals: 16,
+      petalColors: ['#F4C5CF', '#E8A0B1', '#F9DCE2', '#EBCB9C', '#D97C93'],
+      sparkles: 14,
+      sparkleColor: '#E8CD95',
+      glow: 6,
+      glowHues: ['250, 214, 222', '245, 225, 190'],
+      interactive: 'toss', // tap the photo for a shower of rose petals
+    },
+    sections: ['favourites', 'moments', 'popular', 'inspiration', 'collection'],
+    copy: {
+      favourites: { kicker: 'Most Loved For Anniversaries', title: 'Anniversary Favourites', text: 'Romantic arrangements Toronto sends most to say “I would choose you all over again”.' },
+      moments: { kicker: 'A Bouquet For Every Chapter', title: 'Milestones Worth Celebrating' },
+      popular: { kicker: 'Customer Loved', title: 'Best-Selling Anniversary Bouquets', text: 'Hand-tied every morning at 803 Danforth Ave and delivered with your personal note.' },
+      inspiration: { kicker: 'Make It Unforgettable', title: 'More Ways To Celebrate', text: 'Little extras that turn an anniversary bouquet into a memory.' },
+      collection: { kicker: 'Every Anniversary Arrangement', title: 'The Complete Anniversary Collection' },
+    },
+    moments: [
+      { step: '1st', title: 'The First Year', text: 'Soft blush roses for the year everything began.', to: '/search?q=pink', cta: 'Blush & Pink' },
+      { step: '10th', title: 'A Decade Together', text: 'Deep red roses that say the love has only grown.', to: '/search?q=red', cta: 'Red Roses' },
+      { step: '25th+', title: 'Silver & Golden Years', text: 'Our most generous designs for the milestones that matter most.', to: '/shop-all?sort=price-desc', cta: 'Signature Reserve' },
+    ],
+    inspiration: [
+      { title: 'Add a Floral Gift Card', text: 'Let them choose their favourite stems — delivered instantly.', to: '/gift-cards', cta: 'Shop Gift Cards', image: MEDIA.blushBouquet },
+      { title: 'Love & Romance', text: 'Red roses and romantic arrangements for date night and beyond.', to: '/valentines', cta: 'Explore Love Flowers', image: MEDIA.pinkBouquet },
+      { title: 'Recreate Your Wedding Bouquet', text: 'Share a photo and our florists will design it again, years later.', to: '/contact-us', cta: 'Talk To A Florist', image: MEDIA.bridalBouquet },
+    ],
+  },
+
+  newBaby: {
+    key: 'newBaby',
+    route: 'new-baby',
+    sources: sourcesFor('new-baby'),
+    title: 'New Baby Flowers',
+    hero: {
+      layout: 'banner',
+      image: HERO_IMAGES.heroAtelierEditorial,
+      imageAlt: 'Soft ivory orchids, peach roses and pastel blooms in a bright, calm room',
+      eyebrow: 'WELCOME TO THE WORLD',
+      heading: ['Welcome', 'Little', 'One'],
+      text: 'Soft pastel blooms and sweet gifts to celebrate the newest arrival — and to tell the proud new parents how happy you are for them.',
+      cta: 'Shop New Baby Flowers',
+      secondary: { label: 'Send a Gift Card', to: '/gift-cards' },
+      badges: ['Same-Day Toronto Delivery', 'Soft Pastel Designs', 'Free Gift Message'],
+      moon: { top: 'Welcome', bottom: 'Little One' },
+    },
+    animation: {
+      // softly rising pastel stars, dreamy bubbles of light and a few twinkles
+      stars: 12,
+      starColors: ['#F7C9D4', '#BFD8F2', '#FBE7B8', '#FFFFFF', '#D9E8F7'],
+      glow: 7,
+      glowHues: ['247, 205, 216', '196, 220, 244', '252, 236, 200'],
+      sparkles: 12,
+      sparkleColor: '#FFF7E6',
+      interactive: 'stars', // tap a floating star for a tiny twinkle of stars
+    },
+    sections: ['favourites', 'styles', 'care', 'inspiration', 'collection'],
+    copy: {
+      favourites: { kicker: 'Sweetest Welcome', title: 'New Baby Favourites', text: 'Gentle, cheerful arrangements to welcome the little one home.' },
+      styles: { kicker: 'Pink, Blue Or Both', title: 'New Baby Flowers by Colour' },
+      care: { kicker: 'Thoughtfully Delivered', title: 'A Gentle Welcome, Beautifully Sent' },
+      inspiration: { kicker: 'Gift Inspiration', title: 'Celebrate The New Arrival', text: 'Ideas for welcoming the baby and spoiling the new parents.' },
+      collection: { kicker: 'Every New Baby Arrangement', title: 'The Complete New Baby Collection' },
+    },
+    styles: [
+      { label: 'Pretty in Pink', to: '/search?q=pink', note: 'For a sweet baby girl' },
+      { label: 'Soft Baby Blue', to: '/search?q=blue', note: 'For a little baby boy' },
+      { label: 'Pastel Mix', to: '/search?q=pastel', note: 'Gentle colour for any baby' },
+      { label: 'Pure White', to: '/search?q=white', note: 'Calm, fresh and timeless' },
+    ],
+    care: [
+      { title: 'Delivered To Their Door', text: 'Same-day delivery across Toronto & the GTA when you order early in the day.' },
+      { title: 'Soft, Gentle Designs', text: 'Pastel blooms hand-tied by our florists to suit a calm, cosy new home.' },
+      { title: 'A Note For The Family', text: 'Your congratulations, handwritten and tucked in with the flowers.' },
+    ],
+    inspiration: [
+      { title: 'Something Small & Sweet', text: 'A floral gift card lets the new parents choose when they are ready.', to: '/gift-cards', cta: 'Shop Gift Cards', image: { src: babysBreathVaseWebp } },
+      { title: 'A Custom Welcome', text: 'Tell us the baby’s name and colours — our florists will design it.', to: '/contact-us', cta: 'Talk To A Florist', image: { src: hydrangeaBouquetWebp } },
+      { title: 'Plan a Baby Shower', text: 'Centrepieces, dessert-table florals and photo walls by our event team.', to: '/events', cta: 'Explore Event Florals', image: MEDIA.orchids },
     ],
   },
 };

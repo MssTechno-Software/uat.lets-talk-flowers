@@ -112,6 +112,8 @@ export default function App() {
             <Route path="/valentines" element={<OccasionLandingPage occasion="love" />} />
             <Route path="/sympathy-funerals" element={<OccasionLandingPage occasion="sympathy" />} />
             <Route path="/romance" element={<OccasionLandingPage occasion="romance" />} />
+            <Route path="/anniversary" element={<OccasionLandingPage occasion="anniversary" />} />
+            <Route path="/new-baby" element={<OccasionLandingPage occasion="newBaby" />} />
             {/* Category pages: /birthday, /occasions … and any other BigCommerce category URL */}
             <Route path="/:category" element={<CategoryPage />} />
             <Route path="/:category/:sub" element={<CategoryPage />} />
