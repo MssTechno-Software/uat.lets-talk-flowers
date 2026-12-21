@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Phone } from 'lucide-react';
 import { SafeImage } from '../common/SafeImage.jsx';
@@ -11,6 +12,7 @@ import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 //  banner : full-bleed editorial photograph, copy on its open side (Birthday, Love, Wedding,
 //           Anniversary, New Baby)
 //  split  : deep-toned stage with an arched photo collage (Romance)
+//  welcome: animated scene with theme choices (New Baby, NewBabyHero.jsx)
 //  calm   : quiet panel beside one photograph (Funerals)
 // =====================================================
 
@@ -281,7 +283,17 @@ function CalmHero({ config }) {
   );
 }
 
+// Loaded on demand: the only hero that needs framer-motion.
+const NewBabyHero = lazy(() => import('./NewBabyHero.jsx'));
+
 export function OccasionHero({ config }) {
+  if (config.hero.layout === 'welcome') {
+    return (
+      <Suspense fallback={<section className="ocx-hero is-banner" />}>
+        <NewBabyHero config={config} />
+      </Suspense>
+    );
+  }
   if (config.hero.layout === 'split') return <SplitHero config={config} />;
   if (config.hero.layout === 'calm') return <CalmHero config={config} />;
   return <BannerHero config={config} />;
