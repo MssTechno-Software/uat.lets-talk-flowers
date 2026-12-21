@@ -180,7 +180,7 @@ export const OCCASION_PAGES = {
       seal: { ring: 'IN LOVING MEMORY · FOREVER IN OUR HEARTS · ' },
     },
     animation: null, // respectful: no balloons, confetti, fireworks or celebration effects
-    heroWater: true, // candle-lit flowers floating on still water at dusk (HeroMemorialWater)
+    heroFlorals: true, // white flowers, green leaves and plain candles along the foot of the hero (HeroMemorialFlorals)
     fallingPetals: true, // slow white and ivory petals and red leaves behind the sections below the hero (FallingPetals)
     reveal: true, // sections fade in gently as they are reached
     intro: {
