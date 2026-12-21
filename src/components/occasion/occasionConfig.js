@@ -181,7 +181,7 @@ export const OCCASION_PAGES = {
     },
     animation: null, // respectful: no balloons, confetti, fireworks or celebration effects
     heroFlorals: true, // white flowers, green leaves and plain candles along the foot of the hero (HeroMemorialFlorals)
-    fallingPetals: true, // slow white and ivory petals and red leaves behind the sections below the hero (FallingPetals)
+    fallingPetals: true, // slow white and ivory petals and red leaves in the hero and behind the sections below it (FallingPetals)
     reveal: true, // sections fade in gently as they are reached
     intro: {
       kicker: 'With Sympathy',

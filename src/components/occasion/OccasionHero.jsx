@@ -3,6 +3,7 @@ import { ChevronRight, Phone } from 'lucide-react';
 import { SafeImage } from '../common/SafeImage.jsx';
 import { BUSINESS_INFO } from '../../data/site.js';
 import { ArchFlorals, HeroMemorialFlorals } from './HeroMemorialFlorals.jsx';
+import { FallingPetals } from './FallingPetals.jsx';
 import { OccasionAnimationLayer } from './OccasionAnimationLayer.jsx';
 
 // =====================================================
@@ -261,6 +262,7 @@ function CalmHero({ config }) {
   return (
     <section className="ocx-hero is-calm">
       {config.heroFlorals && <HeroMemorialFlorals />}
+      {config.fallingPetals && <FallingPetals />}
       <div className="ocx-hero-inner">
         <div className="ocx-hero-copy">
           <p className="ocx-eyebrow">{hero.eyebrow}</p>
