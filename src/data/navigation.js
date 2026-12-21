@@ -271,6 +271,7 @@ export const MAIN_NAV_ITEMS = [
           { label: 'Birthday', to: '/birthday' },
           { label: 'Anniversary', to: '/anniversary' },
           { label: 'Romance', to: '/romance' },
+          { label: 'New Baby', to: '/new-baby' },
         ],
       },
       {

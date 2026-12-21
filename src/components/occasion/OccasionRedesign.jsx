@@ -10,6 +10,7 @@ import { useAsync } from '../../utils/useAsync.js';
 import { useReveal } from '../flower-gallery/useReveal.js';
 import { FallingPetals } from './FallingPetals.jsx';
 import { OccasionHero } from './OccasionHero.jsx';
+import { StarField } from './StarField.jsx';
 import { RemembranceScene } from './RemembranceScene.jsx';
 import { groupProducts } from './productGroups.js';
 import { orderSections } from './sectionOrder.js';
@@ -253,6 +254,8 @@ export function OccasionRedesign({ config }) {
         return config.reveal && block ? <Reveal key={id}>{block}</Reveal> : block;
       })}
       {config.fallingPetals && <FallingPetals />}
+      {config.fallingHearts && <FallingPetals hearts />}
+      {config.starField && <StarField />}
     </div>
   );
 }

@@ -105,10 +105,12 @@ export const OCCASION_PAGES = {
       heartColors: ['#E6B98A', '#F2A9B8', '#D9788D'],
       interactive: 'glow',
     },
-    sections: ['moments', 'favourites', 'collection'],
+    fallingHearts: true, // love hearts drifting down the whole page
+    sections: ['moments', 'favourites', 'popular', 'collection'],
     copy: {
       moments: { kicker: 'Romance, Told In Flowers', title: 'Three Moments Worth Remembering' },
       favourites: { kicker: 'Most Romantic', title: 'Romantic Bouquets & Gifts', text: 'Premium rose bouquets and romantic arrangements, hand-finished with ribbon and a handwritten card.' },
+      popular: { kicker: 'Customer Loved', title: 'Popular Romantic Bouquets', text: 'Our best-selling romantic bouquets, hand-tied every morning at 803 Danforth Ave.' },
       collection: { kicker: 'All Romantic Flowers', title: 'The Romance Collection' },
     },
     moments: [
@@ -299,16 +301,17 @@ export const OCCASION_PAGES = {
     title: 'New Baby Flowers',
     hero: {
       layout: 'banner',
-      image: HERO_IMAGES.heroAtelierEditorial,
+      image: MEDIA.blushBouquet,
       imageAlt: 'Soft ivory orchids, peach roses and pastel blooms in a bright, calm room',
       eyebrow: 'WELCOME TO THE WORLD',
-      heading: ['Welcome', 'Little', 'One'],
+      heading: ['Welcome', 'Little One'],
       text: 'Soft pastel blooms and sweet gifts to celebrate the newest arrival — and to tell the proud new parents how happy you are for them.',
       cta: 'Shop New Baby Flowers',
       secondary: { label: 'Send a Gift Card', to: '/gift-cards' },
       badges: ['Same-Day Toronto Delivery', 'Soft Pastel Designs', 'Free Gift Message'],
       moon: { top: 'Welcome', bottom: 'Little One' },
     },
+    starField: true, // tap-to-burst stars over the whole page
     animation: {
       // softly rising pastel stars, dreamy bubbles of light and a few twinkles
       stars: 12,

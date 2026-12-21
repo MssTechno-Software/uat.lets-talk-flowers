@@ -250,7 +250,6 @@ function SplitHero({ config }) {
           <div className="ocx-arch is-second">
             <SafeImage src={second.src} webp={second.webp} alt="" wrapperClassName="ocx-arch-img" className="ocx-arch-img-el" />
           </div>
-          <span className="ocx-collage-ring" aria-hidden="true" />
         </div>
       </div>
     </section>
