@@ -11,7 +11,7 @@ export const websiteConfig = {
     birthday: true,
     wedding: false, // true: wedding experiences (Vivaha, Nikah, Christian, Mehndi) · false: the original Weddings menu and listing
     sympathy: true, // Sympathy, Funerals & Condolence page (/sympathy-funerals)
-    romance: true,
+    romance: false, // Love & Romance page (/love-and-romance)
     anniversary: false,
     newBaby: true,
   },

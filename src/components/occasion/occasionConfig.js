@@ -81,9 +81,9 @@ export const OCCASION_PAGES = {
 
   romance: {
     key: 'romance',
-    route: 'romance',
-    sources: sourcesFor('romance'), // live Valentines + Anniversary products (navigation.js)
-    title: 'Romance Flowers',
+    route: 'love-and-romance',
+    sources: sourcesFor('love-and-romance'), // live Valentines + Anniversary products (navigation.js)
+    title: 'Love & Romance Flowers',
     hero: {
       layout: 'split',
       images: [MEDIA.liliesRoses, MEDIA.blushBouquet],
@@ -108,7 +108,7 @@ export const OCCASION_PAGES = {
     fallingHearts: true, // love hearts drifting down the whole page
     sections: ['moments', 'proposal', 'favourites', 'popular', 'collection'],
     copy: {
-      moments: { kicker: 'Romance, Told In Flowers', title: 'Three Moments Worth Remembering' },
+      moments: { kicker: 'Love & Romance, Told In Flowers', title: 'Three Moments Worth Remembering' },
       favourites: { kicker: 'Most Romantic', title: 'Romantic Bouquets & Gifts', text: 'Premium rose bouquets and romantic arrangements, hand-finished with ribbon and a handwritten card.' },
       proposal: {
         kicker: 'A Moment To Remember',
@@ -120,7 +120,7 @@ export const OCCASION_PAGES = {
         finale: 'Every Love Story Begins With a Beautiful Yes.',
       },
       popular: { kicker: 'Customer Loved', title: 'Popular Romantic Bouquets', text: 'Our best-selling romantic bouquets, hand-tied every morning at 803 Danforth Ave.' },
-      collection: { kicker: 'All Romantic Flowers', title: 'The Romance Collection' },
+      collection: { kicker: 'All Romantic Flowers', title: 'The Love & Romance Collection' },
     },
     moments: [
       { step: 'I', title: 'Date Night', text: 'A single statement bouquet waiting on the table.', to: '/search?q=red', cta: 'Red Roses' },
@@ -298,7 +298,7 @@ export const OCCASION_PAGES = {
     ],
     inspiration: [
       { title: 'Add a Floral Gift Card', text: 'Let them choose their favourite stems — delivered instantly.', to: '/gift-cards', cta: 'Shop Gift Cards', image: MEDIA.blushBouquet },
-      { title: 'Romance', text: 'Red roses and romantic arrangements for date night and beyond.', to: '/romance', cta: 'Explore Romance', image: MEDIA.pinkBouquet },
+      { title: 'Love & Romance', text: 'Red roses and romantic arrangements for date night and beyond.', to: '/love-and-romance', cta: 'Explore Love & Romance', image: MEDIA.pinkBouquet },
       { title: 'Recreate Your Wedding Bouquet', text: 'Share a photo and our florists will design it again, years later.', to: '/contact-us', cta: 'Talk To A Florist', image: MEDIA.bridalBouquet },
     ],
   },
