@@ -234,7 +234,7 @@ function tree() {
 // ---------------- the stage ----------------
 
 export async function build(host, { year, phone }) {
-  const fonts = document.fonts ? Promise.race([document.fonts.load('700 50px "Plus Jakarta Sans"', 'DAYS'), new Promise((done) => setTimeout(done, 1200))]).catch(() => {}) : null;
+  const fonts = document.fonts ? Promise.race([Promise.all(['700 50px "Plus Jakarta Sans"', '800 50px "Plus Jakarta Sans"', '400 50px "Great Vibes"'].map((font) => document.fonts.load(font, 'DAYS 0'))), new Promise((done) => setTimeout(done, 1200))]).catch(() => {}) : null;
   const [stage] = await Promise.all([Stage.open(host, { sharpest: phone ? 1.75 : 1.5, most: 2.6, needs: ['office'] }), fonts]);
   const plans = [];
   for (const plan of [() => garland(phone), tree, leaf]) {
@@ -245,7 +245,7 @@ export async function build(host, { year, phone }) {
   const panel = [[-0.03, 0], ...bead(0, 0, 0.034), [0.05, 0], [0.13, 0], ...bead(0.15, 0, 0.018, 6), [0.17, 0]];
   const side = 11; // half the width of the room
   const pages = LABELS.map(() => [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: 512, height: 558 })));
-  const city = await buildCity(stage, { phone });
+  const city = await buildCity(stage, { year, phone });
   const things = {
     stage,
     city,
@@ -443,7 +443,7 @@ export function paint(things, { s, passed, pointer, numbers, close, open, walk, 
   // ---- behind the doors
   if (wide > 0.001) {
     if (!phone) for (const at of [[-3.1, 0, -6.7], [3.1, 0, -6.7]]) drawTree(things, at, s, 1);
-    paintCity(stage, things.city, { s, since, there: way, still, phone });
+    paintCity(stage, things.city, { s, passed, since, there: way, still, phone });
   }
   if (!outside) {
     // the light that waits behind them

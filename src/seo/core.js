@@ -127,7 +127,7 @@ const to24h = (t) => {
 
 /**
  * BUSINESS_INFO.hours ("Monday – Saturday", "9:30 AM – 7:00 PM") → OpeningHoursSpecification[].
- * Rows that can't be read are skipped rather than guessed.
+ * Rows that can't be read are skipped rather than guessed, and so are closed days.
  */
 export function parseOpeningHours(hours = BUSINESS_INFO.hours) {
   const out = [];
@@ -297,7 +297,10 @@ const page = ({ title, description, path, noindex = false, type = 'website', ima
 
 const DELIVERY_ZONES = DELIVERY_LOCATIONS.map((l) => ({ city: l.city, zone: l.zoneLabel }));
 const OUTSIDE_TORONTO = DELIVERY_LOCATIONS.map((l) => l.city.replace(/\s*\(.*\)$/, '')).filter((city) => city !== 'Toronto');
-const HOURS_TEXT = BUSINESS_INFO.hours.map((h) => `${h.days}: ${h.time}`).join('; ');
+const CLOSED_DAYS = BUSINESS_INFO.hours.filter((h) => h.time === 'Closed').map((h) => h.days);
+const HOURS_TEXT =
+  BUSINESS_INFO.hours.filter((h) => h.time !== 'Closed').map((h) => `${h.days}: ${h.time}`).join('; ') +
+  (CLOSED_DAYS.length ? `, and closed on ${CLOSED_DAYS.join(' and ')}` : '');
 
 export const HOME_SUMMARY =
   `Let's Talk Flowers is a Toronto florist at ${BUSINESS_INFO.street} that hand-designs fresh bouquets and floral gifts and delivers them across Toronto and the GTA — the same day when you order before 2:00 PM EST.`;
@@ -443,7 +446,7 @@ export const STATIC_PAGES = {
   '/delivery-areas': {
     title: 'Flower Delivery Areas in Toronto & the GTA',
     description:
-      "Flower delivery from our Danforth Ave studio across Toronto and the GTA, including East York, North York, Scarborough, Etobicoke, Mississauga, Markham, Vaughan, Richmond Hill, Oakville and Brampton. Delivery fees are calculated at checkout.",
+      "Flower delivery from our Danforth Ave studio across Toronto and the GTA, including East York, York, North York, Scarborough, Etobicoke, Mississauga, Markham, Vaughan, Pickering and Ajax. Delivery fees are calculated at checkout.",
     crumb: 'Delivery Price & Time',
   },
   '/events': {

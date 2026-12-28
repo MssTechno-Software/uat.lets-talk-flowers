@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, ChevronsDown, DoorClosed, DoorOpen, Flower2 } from 'lucide-react';
+import { ChevronRight, ChevronsDown, DoorOpen, Flower2 } from 'lucide-react';
 import { prefersReducedMotion } from '../../flower-gallery/useReveal.js';
 import { playScene } from '../../occasion/scenePlayer.js';
 import { useNear } from '../../occasion/tributeKit.jsx';
@@ -15,18 +15,17 @@ import '../../../styles/midnight-doors.css';
 // Its own switch: websiteConfig.newYearHome.countdown.
 //
 // Two doors under an arch of roses; their panels turn over with the days, hours, minutes and seconds left until
-// midnight in Toronto. At midnight the doors open by themselves; who cannot wait lets them count down from ten.
+// midnight in Toronto. At midnight the doors open by themselves; who cannot wait opens them at once with the button.
 // Nobody is moved: once the doors are open the picture stays in view and the visitor walks through them by
-// scrolling, out onto a terrace over the whole city, where one button waits: the flowers. Scrolling up leads back.
+// scrolling, out onto a terrace over the whole city. There the year rises from the streets in gold, a spark writes
+// "Happy New Year" above it, and one button waits: the flowers. Scrolling up leads back.
 // While the doors are closed the page simply scrolls on. With reduced motion nothing swings, turns or walks, the
 // view just changes; without WebGL the numbers stand on plain cards. The scene is in doorScene.js, the city in
 // doorCity.js.
 // =====================================================
 
 const UPRIGHT = '(max-aspect-ratio: 11/10)'; // phones: the doors above, the words below (see midnight-doors.css)
-const WALK = 0.8; // the share of the scrolling that is the walk; for the rest the visitor stands in the city
-const TEN = 10; // the countdown for those who cannot wait, in seconds
-const NONE = ['00', '00', '00', '00'];
+const WALK = 0.68; // the share of the scrolling that is the walk; for the rest the visitor stands in the city
 
 const numbersOf = ({ days, hours, minutes, seconds }) => [days, hours, minutes, seconds].map(two);
 
@@ -67,8 +66,7 @@ export default function MidnightDoors() {
   const year = celebrationYear();
   const [still] = useState(() => prefersReducedMotion());
   const [section, near] = useNear('700px');
-  const [phase, setPhase] = useState('waiting'); // waiting · counting (from ten) · open
-  const [ten, setTen] = useState(TEN);
+  const [phase, setPhase] = useState('waiting'); // waiting · open
   const [bare, setBare] = useState(false); // no WebGL
   const left = useTimeLeft(year, { each: 60, on: near });
   const pin = useRef(null); // what stays in view during the walk
@@ -76,11 +74,10 @@ export default function MidnightDoors() {
   const said = useRef(null); // the words on the wall, and the button in the city
   const shop = useRef(null);
   const live = useRef(null);
-  const now = useRef({ phase: 'waiting', from: 0 }); // read by the scene in every picture
+  const now = useRef('waiting'); // the phase, read by the scene in every picture
 
   const go = (to) => {
-    now.current = { phase: to, from: performance.now() };
-    setTen(TEN);
+    now.current = to;
     setPhase(to);
     if (still) requestAnimationFrame(() => live.current?.draw());
   };
@@ -88,14 +85,13 @@ export default function MidnightDoors() {
     if (phase !== 'waiting') return;
     const { top } = section.current.getBoundingClientRect();
     window.scrollTo({ top: window.scrollY + top - (document.querySelector('.ltf-header')?.offsetHeight ?? 0), behavior: still ? 'auto' : 'smooth' });
-    go(still ? 'open' : 'counting');
+    go('open');
   };
 
   useEffect(() => {
     if (!near || bare) return undefined;
     const upright = window.matchMedia(UPRIGHT);
     const midnight = midnightOf(year);
-    let shown = TEN;
     let top = 0; // the site header
     const measure = () => {
       top = document.querySelector('.ltf-header')?.offsetHeight ?? 0;
@@ -111,19 +107,8 @@ export default function MidnightDoors() {
     };
 
     const moment = () => {
-      const { phase: at, from } = now.current;
-      if (at === 'open') return { numbers: NONE, close: 1, open: true, walk: still ? 1 : walked() };
-      if (at === 'counting') {
-        const rest = TEN - (performance.now() - from) / 1000;
-        const seconds = Math.max(0, Math.ceil(rest));
-        if (seconds !== shown) {
-          shown = seconds;
-          setTen(seconds);
-        }
-        if (rest <= 0) go('open');
-        return { numbers: ['00', '00', '00', two(seconds)], close: clamp(1 - rest / TEN), open: rest <= 0, walk: 0 };
-      }
-      return { numbers: numbersOf(timeLeft(year)), close: clamp(1 - (midnight - Date.now()) / 10000), open: false, walk: 0 };
+      const open = now.current === 'open';
+      return { numbers: numbersOf(timeLeft(year)), close: clamp(1 - (midnight - Date.now()) / 10000), open, walk: !open ? 0 : still ? 1 : walked() };
     };
     /** The words stay behind on the wall; the button is there on arrival. */
     const follow = (way) => {
@@ -152,7 +137,7 @@ export default function MidnightDoors() {
     let next = 0;
     const watch = () => {
       clearTimeout(next);
-      if (!inView || now.current.phase !== 'waiting') return;
+      if (!inView || now.current !== 'waiting') return;
       const rest = midnight - Date.now();
       const soon = () => (rest <= 0 && inView && player.things ? go('open') : watch());
       next = setTimeout(soon, rest <= 0 ? 700 : Math.min(1000, Math.max(rest, 250)));
@@ -161,7 +146,7 @@ export default function MidnightDoors() {
       ([entry]) => {
         inView = entry.intersectionRatio > 0.44;
         // opened early: closed again once the visitor has gone back up the page (below, everything would move)
-        if (entry.intersectionRatio < 0.35 && entry.boundingClientRect.top > 0 && now.current.phase === 'open' && Date.now() < midnight) go('waiting');
+        if (entry.intersectionRatio < 0.35 && entry.boundingClientRect.top > 0 && now.current === 'open' && Date.now() < midnight) go('waiting');
         watch();
       },
       { threshold: [0.35, 0.45] },
@@ -194,7 +179,7 @@ export default function MidnightDoors() {
             role="img"
             aria-label={
               open
-                ? `Through the open doors to ${year}, out on a terrace with roses: all of Toronto around the CN Tower, and fireworks shaped like flowers`
+                ? `Through the open doors to ${year}, out on a terrace with roses: all of Toronto around the CN Tower, Happy New Year ${year} in gold above its roofs, and fireworks shaped like flowers behind it`
                 : `Two tall ivory doors under an arch of roses; their four panels count the days, hours, minutes and seconds to ${year}`
             }
           />
@@ -220,9 +205,9 @@ export default function MidnightDoors() {
           {!entered && (
             <p className="nyd-actions">
               {!bare && !(left.over && phase === 'waiting') && (
-                <button type="button" className="nyd-btn" onClick={openEarly} aria-disabled={phase === 'counting' || undefined}>
-                  {phase === 'counting' ? <DoorClosed size={17} /> : <DoorOpen size={17} />}
-                  <span>{phase === 'counting' ? `Opening In ${ten}` : 'Open Them Early'}</span>
+                <button type="button" className="nyd-btn" onClick={openEarly}>
+                  <DoorOpen size={17} />
+                  <span>Open Them Early</span>
                 </button>
               )}
               <Link to="/shop-all" className={`nyd-btn${bare ? '' : ' is-ghost'}`}>
@@ -232,7 +217,7 @@ export default function MidnightDoors() {
             </p>
           )}
           <p className="ltf-sr-only" role="status">
-            {phase === 'counting' ? 'Ten seconds until the doors open' : phase === 'open' ? `The doors are open. Happy New Year ${year}!` : ''}
+            {phase === 'open' ? `The doors are open. Happy New Year ${year}!` : ''}
           </p>
         </div>
         {entered && (

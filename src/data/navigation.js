@@ -3,19 +3,26 @@
 import { isWeddingEnabled, isWeddingPageEnabled } from '../config/websiteConfig.js';
 
 // ---------------------------------------------------------------------------
-// Delivery areas (header location picker). Delivery fees are calculated by BigCommerce at checkout.
+// Delivery areas: header location picker, delivery page, contact page, home FAQ and structured data.
+// Taken from the shipping zones that are switched ON in BigCommerce (Settings > Shipping, 28 December 2026);
+// `zoneLabel` is the name of the zone there. Change this list when zones are switched on or off, together with
+// public/llms.txt and '/delivery-areas' in src/seo/core.js. `postalCode` is only a sample from the area.
+// Delivery fees are calculated by BigCommerce at checkout.
 
 export const DELIVERY_LOCATIONS = [
-  { city: 'Toronto (Danforth & Downtown)', province: 'ON', postalCode: 'M4J 1L2', zoneLabel: 'Same-Day Studio Delivery' },
-  { city: 'North York', province: 'ON', postalCode: 'M2N 5N7', zoneLabel: 'Same-Day Toronto Delivery' },
-  { city: 'Scarborough', province: 'ON', postalCode: 'M1P 4P5', zoneLabel: 'Same-Day Toronto Delivery' },
-  { city: 'Etobicoke', province: 'ON', postalCode: 'M9A 1A1', zoneLabel: 'Same-Day Toronto Delivery' },
-  { city: 'Mississauga', province: 'ON', postalCode: 'L5B 3C2', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Markham', province: 'ON', postalCode: 'L3R 9W3', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Vaughan', province: 'ON', postalCode: 'L4K 5Z5', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Richmond Hill', province: 'ON', postalCode: 'L4C 3B5', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Oakville', province: 'ON', postalCode: 'L6H 1A1', zoneLabel: 'GTA Express Delivery' },
-  { city: 'Brampton', province: 'ON', postalCode: 'L6T 4E5', zoneLabel: 'GTA Express Delivery' },
+  { city: 'Toronto (Downtown & Financial District)', province: 'ON', postalCode: 'M5H 2N2', zoneLabel: 'Toronto - Downtown Core / Financial District' },
+  { city: 'Toronto (Midtown)', province: 'ON', postalCode: 'M4P 1E4', zoneLabel: 'Toronto - East York & Midtown' },
+  { city: 'Toronto (West End & High Park)', province: 'ON', postalCode: 'M6R 2Z3', zoneLabel: 'Toronto - West End / York / High Park' },
+  { city: 'East York', province: 'ON', postalCode: 'M4C 5R1', zoneLabel: 'Toronto - East York & Midtown' },
+  { city: 'York', province: 'ON', postalCode: 'M6M 1V1', zoneLabel: 'Toronto - West End / York / High Park' },
+  { city: 'North York', province: 'ON', postalCode: 'M2N 5N7', zoneLabel: 'Toronto - North York / Willowdale / Downsview' },
+  { city: 'Scarborough', province: 'ON', postalCode: 'M1P 4P5', zoneLabel: 'Toronto - Scarborough' },
+  { city: 'Etobicoke', province: 'ON', postalCode: 'M9A 1A1', zoneLabel: 'Toronto - Etobicoke' },
+  { city: 'Mississauga', province: 'ON', postalCode: 'L5B 3C2', zoneLabel: 'Peel - Mississauga' },
+  { city: 'Markham', province: 'ON', postalCode: 'L3R 9W3', zoneLabel: 'Markham Postal Codes' },
+  { city: 'Vaughan', province: 'ON', postalCode: 'L4K 5Z5', zoneLabel: 'Vaughan Postal Codes' },
+  { city: 'Pickering', province: 'ON', postalCode: 'L1V 6K7', zoneLabel: 'Pickering Postal Codes' },
+  { city: 'Ajax', province: 'ON', postalCode: 'L1S 2H9', zoneLabel: 'Ajax Postal Codes' },
 ];
 
 /** City names only (used by the delivery-areas page). */
