@@ -37,6 +37,10 @@ export const websiteConfig = {
     bridesmaidsBouquets: true, // /weddings/bridesmaids-bouquets
     ceremonyFlorals: true, // /weddings/ceremony-florals
   },
+  // New Year homepage (activeTheme: 'newyear'): a switch for each new part.
+  newYearHome: {
+    countdown: true, // the countdown below the hero: doors that open when the new year begins in Toronto · false: no countdown section
+  },
   // Background music of the occasion pages, page by page.
   // true: the music plays by default and the small player is shown · false: no music and no player on that page.
   // A page switched off in `occasions` above has no music either.
@@ -46,6 +50,7 @@ export const websiteConfig = {
     sympathy: true,
     romance: true,
     anniversary: true,
+    corporate: true,
   },
 };
 
@@ -68,4 +73,6 @@ export const isOccasionRedesignEnabled = (occasion) => Boolean(websiteConfig.occ
 export const isWeddingEnabled = (name) => Boolean(websiteConfig.weddings[name]);
 /** The same for a page's address: 'bridesmaids-bouquets' (/weddings/bridesmaids-bouquets) → bridesmaidsBouquets. */
 export const isWeddingPageEnabled = (slug) => isWeddingEnabled(slug.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()));
+/** One switch of `websiteConfig.newYearHome`: 'countdown'. */
+export const isNewYearPartEnabled = (name) => Boolean(websiteConfig.newYearHome[name]);
 export const isOccasionMusicEnabled = (occasion) => isOccasionRedesignEnabled(occasion) && Boolean(websiteConfig.occasionMusic[occasion]);

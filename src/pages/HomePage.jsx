@@ -9,6 +9,7 @@ import {
   getStoreCategories,
   listProducts,
 } from '../api/catalog.js';
+import { isNewYearPartEnabled } from '../config/websiteConfig.js';
 import { PageTitle } from '../components/Common.jsx';
 import { Seo } from '../seo/Seo.jsx';
 import { HOME_H1, homeMeta } from '../seo/core.js';
@@ -37,6 +38,7 @@ import { HomeThemeProvider, useHomeTheme } from '../theme/HomeThemeProvider.jsx'
 import { useAsync } from '../utils/useAsync.js';
 
 // New Year 3D sections: downloaded only while the New Year theme is active
+const MidnightDoors = lazy(() => import('../components/home/newyear/MidnightDoors.jsx'));
 const FirstMinute = lazy(() => import('../components/home/newyear/FirstMinute.jsx'));
 const WishForTheYear = lazy(() => import('../components/home/newyear/WishForTheYear.jsx'));
 
@@ -575,6 +577,13 @@ function HomePageContent() {
       {/* New Year only: a rare balloon drifting through the page once the hero is out of view */}
       {isNewYearTheme && <AmbientBalloons />}
 
+      {/* New Year only: the countdown, on doors that open when the year begins */}
+      {isNewYearTheme && isNewYearPartEnabled('countdown') && (
+        <Suspense fallback={<div style={{ minHeight: '88vh' }} />}>
+          <MidnightDoors />
+        </Suspense>
+      )}
+
       {/* New Year only: midnight as a 3D story that runs with the scrolling */}
       {isNewYearTheme && (
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
@@ -582,9 +591,8 @@ function HomePageContent() {
         </Suspense>
       )}
 
-      {/* CHRISTMAS SANTA FLOWER WORKSHOP · NEW YEAR: THE MIDNIGHT BLOOM ATELIER (same position) */}
+      {/* CHRISTMAS SANTA FLOWER WORKSHOP */}
       {isChristmasTheme && <ChristmasWorkshop />}
-      {isNewYearTheme && <NewYearStudio />}
 
       {/* 2. SHOP BY OCCASION — RECTANGULAR CATEGORY CARD GRID */}
       <SeasonBackdrop>
@@ -671,6 +679,9 @@ function HomePageContent() {
       ) : (
         <ShopAllFlowersSection />
       )}
+
+      {/* New Year only: The Midnight Bloom Atelier, right after the best sellers */}
+      {isNewYearTheme && <NewYearStudio />}
 
       {/* New Year only: choose a wish, and the year blooms in its colour */}
       {isNewYearTheme && (
