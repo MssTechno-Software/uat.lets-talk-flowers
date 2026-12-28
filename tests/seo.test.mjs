@@ -189,7 +189,8 @@ test('JSON-LD text cannot close its script element', () => {
 
 test('titles match the pages’ own PageTitle; unknown policy slugs point at the page they show', () => {
   assert.equal(categoryMeta('birthday', { name: 'Birthday' }).title, "Birthday Flowers Toronto | Let's Talk Flowers");
-  assert.equal(categoryMeta('new-baby', { name: 'New Baby' }).title, "New Baby | Let's Talk Flowers", 'pages without a local title keep their name');
+  assert.equal(categoryMeta('new-baby', { name: 'New Baby' }).title, "New Baby Flowers Toronto | Let's Talk Flowers");
+  assert.equal(categoryMeta('funerals/baskets', { name: 'Baskets' }).title, "Baskets | Let's Talk Flowers", 'pages without a local title keep their name');
   assert.equal(policyMeta('faqs').path, '/policies/faqs');
   assert.equal(policyMeta('nope').path, '/policies/delivery-information');
   const meta = productMeta({ name: 'MI AMOR', slug: 'mi-amor', price: 80, currency: 'CAD', inStock: true, image: null, images: [], description: '', categories: [] });
@@ -497,7 +498,7 @@ test('local category titles: one place name each, same text for the server and t
     assert.equal(categoryMeta(slug, { name: 'Anything' }).title, `${title} | Let's Talk Flowers`, slug);
     assert.equal(categoryTitle(`/${slug}/`, 'x'), title, 'slashes are ignored');
   }
-  assert.equal(categoryTitle('easter', 'Easter'), 'Easter');
+  assert.equal(categoryTitle('funerals/baskets', 'Baskets'), 'Baskets');
 });
 
 test('info pages link to the delivery and location pages for crawlers without JavaScript', () => {

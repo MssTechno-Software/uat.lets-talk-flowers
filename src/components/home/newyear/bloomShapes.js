@@ -19,7 +19,7 @@ export function seeded(seed) {
 }
 
 /** Packs a mesh and turns every triangle so that its front is where its normals point. */
-function pack(points, faces) {
+export function pack(points, faces) {
   const data = new Float32Array(points.length * 8);
   points.forEach((p, i) => data.set(p, i * 8));
   for (let i = 0; i < faces.length; i += 3) {

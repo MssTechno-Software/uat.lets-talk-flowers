@@ -129,7 +129,7 @@ function bank() {
 }
 
 export async function build(host, phone) {
-  const stage = await Stage.open(host, { sharpest: phone ? 1.75 : 1.5, special: true });
+  const stage = await Stage.open(host, { sharpest: phone ? 1.75 : 1.5, needs: ['special'] });
   const round = (from, to, n, f) => Array.from({ length: n + 1 }, (_, i) => f(from + ((to - from) * i) / n));
   const cup = coupe();
   const plans = [];

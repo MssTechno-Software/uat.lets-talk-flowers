@@ -21,6 +21,7 @@ import { NewsletterSection } from '../components/forms/NewsletterSection.jsx';
 import { QuoteForm } from '../components/forms/QuoteForm.jsx';
 import ChristmasWorkshop from '../components/home/ChristmasWorkshop.jsx';
 import { HeroCarousel } from '../components/home/HeroCarousel.jsx';
+import { HomeFaq } from '../components/home/HomeFaq.jsx';
 import { LoveReviewsSection } from '../components/home/LoveReviewsSection.jsx';
 import { DefaultBackdrop, ShopAllFlowersSection } from '../components/home/default/DefaultHome.jsx';
 import { Burst, NewYearBackdrop, NewYearIntro, NewYearSeal } from '../components/home/newyear/NewYearBackdrop.jsx';
@@ -29,7 +30,7 @@ import { AmbientBalloons } from '../components/home/newyear/AmbientBalloons.jsx'
 import { CategoryCard } from '../components/shop/CategoryCard.jsx';
 import { HorizontalProductCarousel } from '../components/shop/HorizontalProductCarousel.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
-import { isOccasionRedesignEnabled } from '../config/websiteConfig.js';
+import { isWeddingEnabled } from '../config/websiteConfig.js';
 import { MEDIA } from '../data/media.js';
 import { BUSINESS_INFO } from '../data/site.js';
 import { HomeThemeProvider, useHomeTheme } from '../theme/HomeThemeProvider.jsx';
@@ -39,8 +40,9 @@ import { useAsync } from '../utils/useAsync.js';
 const FirstMinute = lazy(() => import('../components/home/newyear/FirstMinute.jsx'));
 const WishForTheYear = lazy(() => import('../components/home/newyear/WishForTheYear.jsx'));
 
-const WEDDINGS_ENABLED = isOccasionRedesignEnabled('wedding');
-const THANK_YOU_CARD = { id: 'thank-you', name: 'Thank You', image: MEDIA.orchids.src, to: '/thank-you' };
+const SHOW_WEDDINGS_CARD = isWeddingEnabled('homeCard');
+// The store has no Thank You category of its own: its flowers are on the Thanksgiving page.
+const THANK_YOU_CARD = { id: 'thank-you', name: 'Thank You', image: MEDIA.orchids.src, to: '/thanksgiving' };
 
 // Homepage occasion cards are navigation cards. They use the existing rectangular
 // CategoryCard design and remain visible independently of the BigCommerce category tree.
@@ -70,8 +72,8 @@ const HOME_OCCASIONS = [
     image: MEDIA.blushBouquet.src,
     to: '/love-and-romance',
   },
-  // With weddings switched on they take this slot, and Thank You follows Sympathy.
-  WEDDINGS_ENABLED
+  // The Weddings card (websiteConfig.weddings.homeCard) takes this slot, and Thank You follows Sympathy.
+  SHOW_WEDDINGS_CARD
     ? { id: 'weddings', name: 'Weddings', image: MEDIA.weddingHinduMandap.src, to: '/weddings' }
     : THANK_YOU_CARD,
   {
@@ -92,7 +94,7 @@ const HOME_OCCASIONS = [
     image: MEDIA.bannerSympathyWhite.src,
     to: '/sympathy-funerals',
   },
-  ...(WEDDINGS_ENABLED ? [THANK_YOU_CARD] : []),
+  ...(SHOW_WEDDINGS_CARD ? [THANK_YOU_CARD] : []),
   {
     id: 'thanksgiving',
     name: 'Thanksgiving',
@@ -1041,6 +1043,9 @@ function HomePageContent() {
           </div>
         </div>
       </section>
+
+      {/* QUESTIONS & ANSWERS (the visible version of the home page's FAQ structured data) */}
+      <HomeFaq />
 
       {/* 10. DELIVERY PARTNERS ANIMATION + SOCIAL — the same shared components as the Contact Us page.
           `.contact-page` supplies their design tokens and reduced-motion handling. */}
