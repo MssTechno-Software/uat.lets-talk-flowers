@@ -20,7 +20,9 @@ Hero, the dance in the bright ballroom (`src/components/occasion/WaltzScene.jsx`
 | couple.bin | the dance as 125 transparent frames, 560 x 876, one for every 5 degrees of the turn, in one file; the couple grows older at 90, 270 and 450 degrees; layout described in `framePack.js` |
 | couple | the couple after fifty years, for visitors who prefer reduced motion |
 
-Numbers made of roses, also used by "Your Years, in Flowers" (`src/components/occasion/YourYears.jsx`):
+Numbers made of roses, also used by "Your Years, in Flowers" (`src/components/occasion/YourYears.jsx`) and
+by the New Year homepage (`src/components/home/newyear/WishForTheYear.jsx`; `HeroScene.jsx` shows the golden
+ones where WebGL is missing), so keep them even when the Anniversary page is off:
 
 | File | Notes |
 | --- | --- |

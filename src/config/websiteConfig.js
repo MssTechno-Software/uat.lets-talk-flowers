@@ -1,5 +1,5 @@
 export const websiteConfig = {
-  activeTheme: 'christmas', // 'christmas' | 'newyear' | 'default'
+  activeTheme: 'newyear', // 'christmas' | 'newyear' | 'default'
 
   useAutomaticTheme: false,
   automaticThemeSchedule: [
