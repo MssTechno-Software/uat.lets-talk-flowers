@@ -22,20 +22,20 @@ export const websiteConfig = {
   // Weddings: every page, the menu and the card have a switch of their own. Changing one never
   // changes the others. true = the new design · false = as it was before.
   weddings: {
-    megaMenu: false, // the Weddings menu in the header · false: the original menu
+    megaMenu: true, // the Weddings menu in the header · false: the original menu
     homeCard: false, // the Weddings card in "Shop By Occasion" (home page and /occasions) · false: no card
-    mainPage: false, // /weddings · false: the original product listing
+    mainPage: true, // /weddings · false: the original product listing
 
     // Wedding traditions · false: the page is closed and every link to it disappears
-    vivaha: false, // /weddings/vivaha (Hindu)
-    nikah: false, // /weddings/nikah (Muslim)
-    christian: false, // /weddings/christian
-    mehndi: false, // /weddings/mehndi
+    vivaha: true, // /weddings/vivaha (Hindu)
+    nikah: true, // /weddings/nikah (Muslim)
+    christian: true, // /weddings/christian
+    mehndi: true, // /weddings/mehndi
 
     // Wedding services · false: the original product listing, and the menu link opens the Events page
-    arches: false, // /weddings/arches
-    bridesmaidsBouquets: false, // /weddings/bridesmaids-bouquets
-    ceremonyFlorals: false, // /weddings/ceremony-florals
+    arches: true, // /weddings/arches
+    bridesmaidsBouquets: true, // /weddings/bridesmaids-bouquets
+    ceremonyFlorals: true, // /weddings/ceremony-florals
   },
   // New Year homepage (activeTheme: 'newyear'): a switch for each new part.
   newYearHome: {
