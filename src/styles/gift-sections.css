@@ -1,0 +1,61 @@
+/* "Love & Romance" and "Birthday" on the everyday homepage (GiftSection.jsx). Loaded with that component.
+   Wide screens: the 3D scene with the heading on one side, the products on the other. Smaller ones: below each other. */
+
+.dgs { --dgs-ink: #6f2239; --dgs-main: #a8324d; --dgs-deep: #86213a; --dgs-soft: #6d5058; position: relative; isolation: isolate; overflow: hidden; padding: 128px 0 64px; border-top: 1px solid rgba(236, 210, 212, 0.8); background: radial-gradient(60% 70% at 16% 46%, #ffdfe3 0, rgba(255, 223, 227, 0) 72%), linear-gradient(180deg, #fff3f2, #fdebec 55%, #fdf5f1); }
+.dgs.is-birthday { --dgs-ink: #7a3a35; --dgs-main: #b0566a; --dgs-deep: #8f4152; --dgs-soft: #6b5a50; border-top-color: rgba(238, 222, 196, 0.9); background: radial-gradient(60% 70% at 84% 50%, #ffe9c9 0, rgba(255, 233, 201, 0) 72%), linear-gradient(180deg, #fffaf0, #fff3e4 55%, #fbf8f3); }
+.dgs :is(.dlb.is-hearts, .dlb.is-bunting) { inset: 0 0 auto; height: 150px; }
+.dgs-row { position: relative; z-index: 2; display: grid; gap: 28px; max-width: 1400px; margin: 0 auto; padding: 0 16px; }
+
+/* ---------------- heading and scene ---------------- */
+.dgs-lead { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.dgs-head { position: relative; width: min(100%, 430px); }
+.dgs-head .dlb { inset: -7% -9%; }
+.dgs-words { position: relative; z-index: 2; }
+.dgs-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dgs-main); }
+.dgs-title { margin: 8px 0 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 600; line-height: 1.12; color: var(--dgs-ink); text-wrap: balance; }
+.dgs-text { max-width: 38ch; margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: var(--dgs-soft); text-wrap: pretty; }
+.dgs-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 20px; padding: 0 28px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #fff; background: var(--dgs-main); box-shadow: 0 12px 26px rgba(134, 33, 58, 0.22); transition: translate 220ms ease, background-color 220ms ease, box-shadow 220ms ease; }
+.dgs-cta:hover { translate: 0 -2px; background: var(--dgs-deep); box-shadow: 0 16px 32px rgba(134, 33, 58, 0.28); }
+.dgs-cta:focus-visible { outline: 2px solid var(--dgs-main); outline-offset: 3px; }
+/* the heading stands inside the heart */
+.is-love .dgs-head { display: grid; place-items: center; aspect-ratio: 43 / 41; }
+.is-love .dgs-words { width: 46%; margin-top: 6%; }
+.is-love .dgs-title { font-size: clamp(19px, 5.9vw, 29px); }
+/* the cake stands below it */
+.is-birthday .dgs-head::after { content: ''; display: block; aspect-ratio: 100 / 88; }
+.is-birthday .dgs-head .dlb { inset: auto -10% 0; aspect-ratio: 120 / 86; }
+.is-birthday .dgs-title { font-size: clamp(28px, 7.4vw, 40px); }
+
+/* ---------------- products ---------------- */
+.dgs-goods { min-width: 0; }
+.dgs .hpc-section.is-default { overflow: visible; padding: 0; background: none; }
+.dgs .hpc-inner { padding: 0; }
+.dgs .hpc-head { display: none; }
+.dgs .hpc-track { gap: 18px; margin: 0 -16px; padding: 10px 16px 22px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; }
+.dgs .hpc-slide { width: min(62vw, 246px); scroll-snap-align: start; }
+.dgs .hpc-arrow { border-color: #f0d3d6; color: var(--dgs-deep); opacity: 1; }
+.dgs .hpc-arrow:hover { color: #fff; background: var(--dgs-main); border-color: var(--dgs-main); }
+.dgs .hpc-bar { background: rgba(168, 50, 77, 0.18); }
+.dgs .hpc-bar.is-active { background: var(--dgs-main); }
+.dgs :is(.pc-card:hover .pc-title) { color: var(--dgs-deep); }
+
+@media (min-width: 640px) {
+  .dgs-row { padding: 0 24px; }
+}
+@media (min-width: 1024px) {
+  .dgs { padding: 136px 0 76px; }
+  .dgs-row { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .is-birthday .dgs-row { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
+  .is-birthday .dgs-lead { order: 2; }
+  .dgs .hpc-track { margin: 0; padding-inline: 2px; scroll-padding-inline: 2px; }
+}
+@media (min-width: 1280px) {
+  .dgs-row { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); }
+  .is-birthday .dgs-row { grid-template-columns: minmax(0, 1fr) minmax(0, 450px); }
+  .dgs-head { width: 100%; }
+  .is-love .dgs-title { font-size: 31px; }
+  .dgs .hpc-slide { width: 276px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dgs-cta { transition: none; }
+}

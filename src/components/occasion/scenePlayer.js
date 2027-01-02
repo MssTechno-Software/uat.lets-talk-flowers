@@ -1,7 +1,7 @@
 import { inTurn } from '../home/newyear/bloomStage.js';
 
 // =====================================================
-// SCENE PLAYER — plays one live 3D scene of the Corporate page in its box: makes it in the background, draws it
+// SCENE PLAYER — plays one live 3D scene of the Corporate page or the everyday homepage in its box: makes it in the background, draws it
 // only while it is in view and the tab is showing, follows the pointer a little, and keeps up with changes of size.
 // =====================================================
 
@@ -24,6 +24,7 @@ export function playScene(host, { build, paint, area = host, still = false, onRe
   let s = 0;
   let onScreen = false;
   let playing = true;
+  let resting = false;
   let gone = false;
 
   const draw = (passed = 0) => {
@@ -45,7 +46,7 @@ export function playScene(host, { build, paint, area = host, still = false, onRe
     cancelAnimationFrame(next);
     next = 0;
     before = 0;
-    if (things && !still && onScreen && !document.hidden) next = requestAnimationFrame(tick);
+    if (things && !still && onScreen && !resting && !document.hidden) next = requestAnimationFrame(tick);
   };
   const follow = (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -95,6 +96,11 @@ export function playScene(host, { build, paint, area = host, still = false, onRe
     },
     play(on) {
       playing = on;
+    },
+    /** Stands still and costs nothing until it is called again, for example while another slide is showing. */
+    rest(on) {
+      resting = on;
+      wake();
     },
     draw,
     close() {

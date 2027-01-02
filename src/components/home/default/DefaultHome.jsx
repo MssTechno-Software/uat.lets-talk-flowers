@@ -4,22 +4,54 @@ import { getCategoryProducts } from '../../../api/catalog.js';
 import { ProductGridSkeleton } from '../../common/SkeletonLoader.jsx';
 import { EmptyState, ErrorState } from '../../common/StateFeedback.jsx';
 import { ProductCard } from '../../shop/ProductCard.jsx';
+import { MEDIA } from '../../../data/media.js';
 import { MAIN_NAV_ITEMS } from '../../../data/navigation.js';
 import { useAsync } from '../../../utils/useAsync.js';
+import { LiveBlooms } from './LiveBlooms.jsx';
 
 // =====================================================
 // DEFAULT (everyday) HOMEPAGE PIECES
-// No seasonal decoration: soft ivory backgrounds, blush accents, clean section edges.
+// Soft ivory backgrounds and blush accents, with living 3D flowers (LiveBlooms) instead of seasonal decoration.
 // =====================================================
 
-/** Same API and content spacing as ChristmasBackdrop / NewYearBackdrop, without any seasonal trim. */
+/** Same API and content spacing as ChristmasBackdrop / NewYearBackdrop; a garland of fresh flowers hangs along its upper edge. */
 export function DefaultBackdrop({ children, className = '', as: Tag = 'section' }) {
   return (
     <Tag className={`ltf dfb-section ${className}`}>
       <div className="dfb-glow is-a" aria-hidden="true" />
       <div className="dfb-glow is-b" aria-hidden="true" />
+      <LiveBlooms scene="garland" />
       <div className="xbg-content dfb-content">{children}</div>
     </Tag>
+  );
+}
+
+/** The gift card itself, in 3D: it turns with the mouse and shows its back when the banner is pointed at (decorative). */
+export function GiftCard3D() {
+  return (
+    <div className="dgc" aria-hidden="true">
+      <div className="dgc-card">
+        {[1, 2, 3, 4].map((layer) => (
+          <i key={layer} className="dgc-edge" style={{ '--layer': layer }} />
+        ))}
+        <div className="dgc-face is-front">
+          <img src={MEDIA.pinkBouquet.webp} alt="" loading="lazy" decoding="async" className="dgc-photo" />
+          <div className="dgc-words">
+            <img src={MEDIA.logo.webp} alt="" loading="lazy" decoding="async" className="dgc-logo" />
+            <span className="dgc-name">Floral Gift Card</span>
+            <span className="dgc-line" />
+          </div>
+          <span className="dgc-light" />
+        </div>
+        <div className="dgc-face is-back">
+          <span className="dgc-name">For someone who loves flowers</span>
+          <span className="dgc-line" />
+          <span className="dgc-place">803 Danforth Ave, Toronto</span>
+          <span className="dgc-light" />
+        </div>
+      </div>
+      <span className="dgc-shadow" />
+    </div>
   );
 }
 

@@ -19,6 +19,7 @@ import {
 import { useHomeTheme } from '../../theme/HomeThemeProvider.jsx';
 import { Fireworks } from './newyear/Fireworks.jsx';
 import { CelebrationLayer } from './newyear/CelebrationLayer.jsx';
+import { LiveBlooms } from './default/LiveBlooms.jsx';
 import { OutsideBalloons } from './newyear/OutsideBalloons.jsx';
 import { getCategoryProducts } from '../../api/catalog.js';
 import { shortPrice } from '../layout/useNavData.js';
@@ -33,6 +34,9 @@ import {
 
 // New Year: the live 3D slides, downloaded only when such a slide exists
 const HeroScene = lazy(() => import('./newyear/HeroScene.jsx'));
+// Everyday theme: the same for its opening slide, and live 3D on the slides of these ids: hearts, balloons, the anniversary rings
+const HeroBouquet = lazy(() => import('./default/HeroBouquet.jsx'));
+const HERO_TRIMS = { valentines: 'heroHearts', 'just-because': 'heroHearts', birthday: 'heroBalloons', anniversary: 'heroRings' };
 
 
 // =====================================================
@@ -977,7 +981,11 @@ export function HeroCarousel() {
                 ? 'ltf-hero-slide--valentines'
                 : isJustBecauseSlide
                   ? 'ltf-hero-slide--just-because'
-                  : '';
+                  : slide.live
+                    ? 'ltf-hero-slide--fresh'
+                    : slide.id === 'anniversary'
+                      ? 'ltf-hero-slide--anniversary'
+                      : '';
 
             const footerNote =
               (slide.liveFooter && liveFooters[slide.liveFooter]) ||
@@ -1056,6 +1064,16 @@ export function HeroCarousel() {
                     <HeroScene name={slide.scene} active={isActive} />
                   </Suspense>
                 )}
+
+                {/* EVERYDAY: the live 3D vase of flowers on the opening slide */}
+
+                {slide.live && !isClone && (
+                  <Suspense fallback={null}>
+                    <HeroBouquet active={isActive} />
+                  </Suspense>
+                )}
+
+                {!isChristmasTheme && !isNewYearTheme && HERO_TRIMS[slide.id] && !isClone && <LiveBlooms scene={HERO_TRIMS[slide.id]} active={isActive} />}
 
                 {/* NEW YEAR: live fireworks behind the slide content (canvas z 3 < content z 5),
                     spread across upper-left, upper-middle, upper-right and the right background.

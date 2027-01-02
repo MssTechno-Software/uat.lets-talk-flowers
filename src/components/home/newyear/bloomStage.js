@@ -1,10 +1,12 @@
 // =====================================================
 // BLOOM STAGE — a small WebGL renderer for the 3D scenes of the New Year homepage (HeroScene, FirstMinute)
-// and of the Corporate page (occasion/TowerScene, FloorsStory, RoseBox). No library: only what they need.
+// and of the Corporate page (occasion/TowerScene, FloorsStory, RoseBox), and for the everyday homepage
+// (home/default). No library: only what they need.
 //
 //  solid()   polished gold, foil, porcelain, glass, champagne and a panelled wall, lit by a bright room
 //            with tall windows that is calculated in the shader (no picture to download)
-//  petals()  roses that open from bud to full bloom, and fireworks made of petals
+//  petals()  roses that open from bud to full bloom, and fireworks made of petals; with `garden` also tulips,
+//            daisies, hydrangeas, lilies, eucalyptus and loose petals on the air (home/default/gardenShapes.js)
 //  foil()    confetti that tumbles and catches the light
 //  dots()    glitter, sparks, rocket trails and bubbles
 //  cast()    everything drawn inside it throws a soft shadow in the picture that follows
@@ -263,7 +265,12 @@ layout(location = 3) in vec4 part;   // 0 petal, 1 leaf, 2 firework petal · ang
 layout(location = 4) in vec2 tint;   // colour, and how late it opens
 uniform mat4 view, model;
 uniform float time, open, burst, reach;
+#ifdef GARDEN
+uniform vec3 tips[16], hearts[16];
+uniform vec3 box; // loose petals: the space they drift through
+#else
 uniform vec3 tips[8], hearts[8];
+#endif
 uniform int dye; // fireworks: their colour
 out vec3 at, normal, colour;
 out float dusk, thin;
@@ -310,7 +317,46 @@ vec3 spark(float u, float v) {
   p.y -= reach * burst * burst * place.w * place.w * v * v * .2;                       // and heavy at the tips
   return p + .02 * reach * sin(time * 1.1 + part.w * 30.) * v * v * across;
 }
-vec3 shape(float u, float v, float o) { return part.x < .5 ? rose(u, v, o) : part.x < 1.5 ? leaf(u, v, o) : spark(u, v); }
+#ifdef GARDEN
+// 3 tulip · 4 ray of a daisy · 5 its heart · 6 floret of a hydrangea · 7 lily · 8 its stamens · 9 long leaf · 10 round leaf · 11 loose petal
+vec3 bloom(float u, float v, float o) {
+  float t = part.z, s = part.w, w = u * u;
+  vec2 d = vec2(cos(part.y), sin(part.y)), e = vec2(-d.y, d.x);
+  if (part.x < 3.5) {
+    float r = mix(.47, .55, o) * sin(min(v * 1.9 + .14, 1.5708)) * mix(.9, 1., t) + mix(-.2, .13 + .12 * t, o) * v * v * v;
+    float a = part.y + u * 1.02 * pow(sin(3.1416 * clamp(.12 + .87 * pow(v, 1.05), 0., 1.)), .6);
+    r *= 1. - .05 * w * (1. - t) + .03 * sin(u * 3. + s * 30.) * v;
+    return vec3(cos(a) * r, sin(a) * r, 1.24 * v - .07 * w * v - .1);
+  }
+  if (part.x < 4.5) {
+    float rise = mix(1.3, .1 + .34 * (s - .5) + .12 * (1. - t), o), far = .8 * (.9 + .2 * s) * v;
+    float wide = .135 * pow(sin(3.1416 * clamp(.14 + .8 * pow(v, 1.25), 0., 1.)), .6);
+    return vec3(d * (.19 + cos(rise) * far) + e * u * wide, sin(rise) * far - .2 * o * v * v * (.4 + s) + .035 * w + .02 - .04 * t);
+  }
+  if (part.x < 5.5) return vec3(vec2(cos(u * 3.1416), sin(u * 3.1416)) * .27 * sin(v * 1.5708), .17 * cos(v * 1.5708) + .03);
+  if (part.x < 6.5) return vec3(d * v * .98 + e * u * .52 * pow(sin(3.1416 * clamp(.05 + .84 * v, 0., 1.)), .6), .12 * v + .14 * w * v) * mix(.34, 1., o);
+  if (part.x < 7.5) {
+    float r = mix(.15 * sin(3.1416 * min(v * .9 + .05, 1.)), .08 + .24 * v + .86 * v * v, o);
+    float z = mix(1.2 * v, .92 * v * (1.36 - v * mix(.78, 1.02, t)), o);
+    float wide = mix(.11, mix(.2, .29, t), o) * pow(sin(3.1416 * clamp(.07 + .92 * pow(v, 1.12), 0., 1.)), .75);
+    return vec3(d * r + e * u * wide, z + wide * w * .42 + .035 * sin(v * 9. + s * 20.) * u * o);
+  }
+  if (part.x < 8.5) return vec3(d * (.03 + .4 * v * v * o) + e * u * mix(.013, .07, smoothstep(.86, .9, v)), (.68 + .22 * t) * v + .02);
+  if (part.x < 9.5) {
+    float wide = .15 * t * sin(3.1416 * pow(v, .62));
+    return vec3(d * (.1 + .75 * v * v) * t + e * u * wide, (1.7 * v - .62 * v * v * v) * t + .5 * abs(u) * wide);
+  }
+  if (part.x < 10.5) return vec3(d * v * .96 + e * u * .46 * sqrt(max(0., sin(3.1416 * clamp(.03 + .94 * v, 0., 1.)))), .1 * w + .12 * v * v) * t * mix(.5, 1., o);
+  return vec3(u * .46 * pow(sin(3.1416 * clamp(.1 + .82 * v, 0., 1.)), .6), v - .5, .9 * (v - .5) * (v - .5) + .2 * w);
+}
+vec3 round_(vec3 p, vec3 axis, float a) { return p * cos(a) + cross(axis, p) * sin(a) + axis * dot(axis, p) * (1. - cos(a)); }
+#endif
+vec3 shape(float u, float v, float o) {
+#ifdef GARDEN
+  if (part.x > 2.5) return bloom(u, v, o);
+#endif
+  return part.x < .5 ? rose(u, v, o) : part.x < 1.5 ? leaf(u, v, o) : spark(u, v);
+}
 
 void main() {
   float o = smoothstep(0., 1., clamp(open * 1.55 - tint.y * .55, 0., 1.));
@@ -323,7 +369,19 @@ void main() {
 #endif
   vec3 n = cross(du, dv);
   n = dot(n, n) > 1e-14 ? normalize(n) : vec3(0., 0., 1.);
-  bool sparkle = part.x > 1.5;
+  bool sparkle = part.x > 1.5 && part.x < 2.5;
+#ifdef GARDEN
+  if (part.x > 10.5) { // it tumbles down through the box, or is thrown from its middle (burst)
+    vec3 axis = normalize(vec3(sin(part.y * 7.), cos(part.y * 3.), sin(part.y * 5. + 1.)));
+    float s = part.w, turned = part.y + time * (.7 + 1.5 * s) + burst * 9. * s, fall = fract(place.y - time * (.03 + .035 * s));
+    float size = place.w * (burst > 0. ? smoothstep(0., .05, burst) * (1. - smoothstep(.7, 1., burst)) : smoothstep(0., .08, fall) * (1. - smoothstep(.92, 1., fall)) * step(s, open));
+    vec3 c = (vec3(place.x, burst > 0. ? place.y : fall, place.z) - .5) * box;
+    if (burst > 0.) c = c * 2. * (1. - exp(-4. * burst)) + vec3(0., box.y * (.5 * (1. - exp(-4. * burst)) - 1.1 * burst * burst), 0.);
+    c.x += sin(time * .7 + part.y * 2.) * .1 * box.y * .5;
+    p = c + round_(p * size, axis, turned);
+    n = round_(n, axis, turned);
+  } else
+#endif
   if (!sparkle) {
     float sway = .05 * sin(time * .8 + part.y * .02 + place.x * 3.);
     p.xy += p.z * vec2(sway, .6 * sway);
@@ -339,6 +397,17 @@ void main() {
   colour = mix(hearts[c], tips[c], mixing);
   dusk = sparkle ? mix(.34, 1., smoothstep(0., .7, v * place.w)) : part.x > .5 ? .92 : mix(.2, 1., pow(smoothstep(.25, 1., v), 1.25)) * mix(.86, 1.04, t) * (1. - .3 * u * u) + .16 * smoothstep(.9, 1., v);
   thin = sparkle ? .9 : part.x > .5 ? .25 : .55;
+#ifdef GARDEN
+  if (part.x > 2.5) {
+    float w = abs(u), k = part.x;
+    mixing = k < 3.5 ? smoothstep(.05, .62, v + .2 * w) : k < 4.5 ? smoothstep(0., .3, v) : k < 5.5 ? smoothstep(.1, .8, v) : k < 6.5 ? smoothstep(.04, .5, v + .1 * w)
+      : k < 7.5 ? clamp(smoothstep(.3, .95, w) + .8 * smoothstep(.72, 1., v), 0., 1.) : k < 8.5 ? smoothstep(.85, .88, v) : k < 10.5 ? .2 + .8 * v : .25 + .75 * v;
+    colour = mix(hearts[c], tips[c], mixing);
+    dusk = k < 3.5 ? mix(.42, 1., smoothstep(0., .6, v)) * mix(.88, 1.03, t) : k < 4.5 ? mix(.62, 1., smoothstep(0., .35, v)) * mix(.84, 1., 1. - t) : k < 5.5 ? mix(1., .6, v * v)
+      : k < 6.5 ? mix(.6, 1.02, smoothstep(0., .6, v)) * mix(.62, 1., t) : k < 7.5 ? mix(.5, 1., smoothstep(0., .42, v)) : k < 10.5 ? mix(.6, 1., smoothstep(0., .4, v)) : 1.;
+    thin = k > 8.5 && k < 10.5 ? .3 : .55;
+  }
+#endif
   spot = vec3(g, part.x);
   gl_Position = view * w;
 }`,
@@ -355,6 +424,12 @@ void main() {
   vec3 c = colour * daylight(n, sun) * dusk;
   c += colour * colour * thin * .55 * sun * max(0., dot(-n, SUN));               // light through the petal
   c += vec3(1., .95, .9) * .15 * pow(1. - max(dot(n, v), 0.), 3.) * dusk;        // velvet
+#ifdef GARDEN
+  if (spot.z > 4.5 && spot.z < 5.5) c *= .66 + .62 * fract(sin(dot(floor(spot.xy * vec2(21., 9.)), vec2(12.99, 78.23))) * 43758.5); // the grains of a daisy's heart
+  if (spot.z > 6.5 && spot.z < 7.5) c = mix(c, c * vec3(.5, .16, .24), (1. - smoothstep(.1, .2, length(fract(vec2(spot.x * 4., spot.y * 15.) + .31 * floor(spot.y * 15.)) - .5))) * smoothstep(.1, .24, spot.y) * (1. - smoothstep(.44, .62, spot.y))); // freckles
+  if (spot.z > 8.5 && spot.z < 10.5) c *= 1. + .2 * (1. - smoothstep(.0, .1, abs(spot.x)));
+  else
+#endif
   if (spot.z > .5 && spot.z < 1.5) {
     float u = abs(spot.x);
     c *= 1. + .24 * (1. - smoothstep(.0, .09, u)) - .1 * smoothstep(.3, .9, abs(fract(spot.y * 7. - u * 1.6) - .5) * 2.) * (1. - u); // ribs of the leaf
@@ -490,12 +565,60 @@ const linear = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) 
 const TIPS = new Float32Array(ORDER.flatMap((name) => linear(DYES[name][0])));
 const HEARTS = new Float32Array(ORDER.flatMap((name) => linear(DYES[name][1])));
 
+/** The flowers of `garden` (home/default), as DYES: [edge, heart]. */
+export const GARDEN = {
+  ivory: ['#fff6e6', '#f3cf97'],
+  blush: ['#ffccd0', '#ec7f94'],
+  rose: ['#f07f9c', '#b52c56'],
+  peach: ['#ffd0ac', '#ee8f5a'],
+  coral: ['#ff9a80', '#dd4a3c'],
+  butter: ['#ffe9a0', '#eeb23c'],
+  white: ['#fffdf8', '#dfe6c2'],
+  lilac: ['#d9c6f2', '#9a78cc'],
+  sky: ['#bcd4f4', '#7a96d6'],
+  wine: ['#b52a4e', '#5c0c24'],
+  pollen: ['#f2b02c', '#c9781a'],
+  lily: ['#fff1f2', '#ea6f93'],
+  leaf: ['#86a468', '#3f5a2e'],
+  sage: ['#b4c8b2', '#6f8f78'],
+  fresh: ['#9cc264', '#55822f'],
+  stamen: ['#a4501c', '#dfe6a8'],
+};
+const GARDEN_ORDER = Object.keys(GARDEN);
+export const gardenDye = (name) => GARDEN_ORDER.indexOf(name);
+const GARDEN_TIPS = new Float32Array(GARDEN_ORDER.flatMap((name) => linear(GARDEN[name][0])));
+const GARDEN_HEARTS = new Float32Array(GARDEN_ORDER.flatMap((name) => linear(GARDEN[name][1])));
+
+/** A person from a film with a see-through ground: the colours are in its upper half, the transparency (grey) in the lower half. */
+const FIGURE = [
+  `${HEAD}
+layout(location = 0) in vec3 p;
+layout(location = 2) in vec2 uv;
+uniform mat4 view, model;
+out vec2 spot;
+void main() {
+  spot = uv;
+  gl_Position = view * model * vec4(p, 1.);
+}`,
+  `${HEAD}
+in vec2 spot;
+uniform vec3 base;
+uniform float alpha;
+uniform sampler2D picture;
+out vec4 ink;
+void main() {
+  float y = clamp(spot.y, .004, .996) * .5;
+  float a = clamp((texture(picture, vec2(spot.x, y + .5), -.7).g - .03) / .94, 0., 1.) * alpha; // a little sharper than usual: a face
+  ink = vec4(texture(picture, vec2(spot.x, y), -.7).rgb * base * a, a);
+}`,
+];
+
 const NOTHING = `${HEAD}
 void main() {}`;
 /** What a program needs to throw a shadow: only where things are. */
 const casting = ([vertex]) => [vertex.replace(HEAD, `${HEAD}#define CAST\n`), NOTHING];
 /** Materials with a program of their own, prepared only for the scenes that need them: [its place in the list, its name] */
-const EXTRA = { special: [6, 'SPECIAL'], office: [7, 'OFFICE'] }; // glass, the wall and champagne · windows, wood, marble and mist
+const EXTRA = { special: [6, 'SPECIAL'], office: [7, 'OFFICE'], garden: [8, 'GARDEN'], figure: [10, 'FIGURE'] }; // glass, the wall and champagne · windows, wood, marble and mist · more kinds of flowers, and their shadows (9) · people on film
 const MAP = 1024; // the size of the shadow picture
 
 export const GOLD = { base: [1, 0.7, 0.3], metal: 1, rough: 0.09 };
@@ -563,8 +686,12 @@ class Desk {
   /** Resolves when the materials of EXTRA called `kind` can be used. */
   need(kind) {
     const [place, name] = EXTRA[kind];
-    this.extra[kind] ??= this.finish(this.begin([[SOLID[0], SOLID[1].replace(HEAD, `${HEAD}#define ${name}\n`)]])).then(([program]) => {
-      this.programs[place] = program;
+    const own = (source) => source.replace(HEAD, `${HEAD}#define ${name}\n`);
+    const flowers = PETALS.map(own);
+    this.extra[kind] ??= this.finish(this.begin(kind === 'figure' ? [FIGURE] : kind === 'garden' ? [flowers, casting(flowers)] : [[SOLID[0], own(SOLID[1])]])).then((made) => {
+      made.forEach((program, i) => {
+        this.programs[place + i] = program;
+      });
     });
     return this.extra[kind];
   }
@@ -722,12 +849,13 @@ export class Stage {
     return { vao, count: faces.length };
   }
 
-  bunch(plan, across = 6, along = 6) {
+  /** `garden`: the plan has flowers of gardenShapes.js. */
+  bunch(plan, across = 6, along = 6, garden = false) {
     const sheet = this.desk.sheet(across, along);
     const parts = [[1, 4, 0], [2, 4, 4], [3, 4, 8], [4, 2, 12]];
     const plans = this.buffer(plan);
     const laid = (one) => ({ vao: this.layout([[one.points, 2, [[0, 2, 0]]], [plans, 14, parts, true]], one.faces), faces: one.count });
-    return { ...laid(sheet), count: plan.length / 14, dark: laid(this.desk.sheet(2, 3)) }; // `dark`: simpler petals, for the shadows
+    return { ...laid(sheet), garden, count: plan.length / 14, dark: laid(this.desk.sheet(2, 3)) }; // `dark`: simpler petals, for the shadows
   }
 
   loose(plan) {
@@ -750,6 +878,20 @@ export class Stage {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
     if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+    return id;
+  }
+
+  /** The picture a film shows now, for figure(); `again`: the one made for it before. */
+  film(source, again = null) {
+    const { gl } = this;
+    const id = again ?? gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, id);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    if (again) return id;
+    this.kept.push(() => gl.deleteTexture(id));
+    for (const [name, value] of [['MIN_FILTER', 'LINEAR_MIPMAP_LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl[`TEXTURE_${name}`], gl[value]);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 2); // smaller ones would mix its two halves
     return id;
   }
 
@@ -834,14 +976,14 @@ export class Stage {
 
   use(index) {
     const { gl } = this;
-    const program = this.desk.programs[this.casting ? (index === 1 ? 5 : 4) : index];
+    const program = this.desk.programs[this.casting ? ({ 1: 5, 8: 9 }[index] ?? 4) : index];
     if (this.now !== program) {
       this.now = program;
       gl.useProgram(program.id);
       gl.uniformMatrix4fv(program.at.view, false, this.view);
       if (program.at.eye) gl.uniform3fv(program.at.eye, this.eye);
-      if (program.at.tips) gl.uniform3fv(program.at.tips, TIPS);
-      if (program.at.hearts) gl.uniform3fv(program.at.hearts, HEARTS);
+      if (program.at.tips) gl.uniform3fv(program.at.tips, index === 8 ? GARDEN_TIPS : TIPS);
+      if (program.at.hearts) gl.uniform3fv(program.at.hearts, index === 8 ? GARDEN_HEARTS : HEARTS);
       if (program.at.shade) {
         gl.uniform1i(program.at.shade, 1);
         gl.uniform1f(program.at.shaded, this.shaded ? 1 : 0);
@@ -880,9 +1022,25 @@ export class Stage {
     gl.depthMask(true);
   }
 
-  petals(bunch, model, { time = 0, open = 1, burst = 0, reach = 1, colour = 0, alpha = 1 } = {}) {
+  /** A person on a flat `mesh`, see film(); what stands before her has to be drawn after her. */
+  figure(mesh, model, { picture, base = [1, 1, 1], alpha = 1 }) {
     const { gl } = this;
-    const at = this.use(1);
+    const at = this.use(10);
+    gl.uniformMatrix4fv(at.model, false, model);
+    gl.uniform3fv(at.base, base);
+    gl.uniform1f(at.alpha, alpha);
+    gl.bindTexture(gl.TEXTURE_2D, picture);
+    gl.depthMask(false);
+    gl.bindVertexArray(mesh.vao);
+    gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+    gl.depthMask(true);
+  }
+
+  /** `box`: the space loose petals of a `garden` drift through; `open` then says how many there are. */
+  petals(bunch, model, { time = 0, open = 1, burst = 0, reach = 1, colour = 0, alpha = 1, box = null } = {}) {
+    const { gl } = this;
+    const at = this.use(bunch.garden ? 8 : 1);
+    if (box) gl.uniform3fv(at.box, box);
     gl.uniformMatrix4fv(at.model, false, model);
     gl.uniform1f(at.time, time);
     gl.uniform1f(at.open, open);

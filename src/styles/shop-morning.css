@@ -1,0 +1,72 @@
+/* "Good Morning From Our Flower Shop" (ShopMorning.jsx), everyday homepage only. Loaded with that component.
+   The section is tall; its stage stays in view under the site header while the visitor scrolls. */
+
+.dsm { --dsm-top: 0px; position: relative; height: 480vh; height: 480svh; background: #f0e6d8; }
+.dsm-stage { --dsm-ink: #2b2420; --dsm-soft: #5d5049; --dsm-rose: #8f4152; position: sticky; top: var(--dsm-top); height: calc(100vh - var(--dsm-top)); height: calc(100svh - var(--dsm-top)); overflow: hidden; isolation: isolate; color: var(--dsm-ink); background: linear-gradient(180deg, #f6eee2, #efe4d5 78%, #e6d8c6); }
+.dsm-scene { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 900ms ease; touch-action: pan-y; }
+.dsm-scene.is-on { opacity: 1; }
+.dsm-scene canvas { display: block; width: 100%; height: 100%; }
+/* soft light behind the words */
+.dsm-veil { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(253, 248, 240, 0.97) 0, rgba(253, 248, 240, 0.93) 26%, rgba(253, 248, 240, 0.6) 38%, rgba(253, 248, 240, 0) 52%); pointer-events: none; }
+
+/* ---------------- words ---------------- */
+.dsm-words { position: absolute; left: max(5.5vw, 24px, calc(50vw - 660px)); top: 47%; z-index: 3; width: min(31vw, 430px); transform: translateY(-50%); }
+.dsm-words:not(.is-0) { opacity: 0; }
+.dsm-kicker { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dsm-rose); }
+.dsm-title { margin: 0; font-family: var(--ltf-font-serif); font-size: clamp(34px, 4vw, 60px); font-weight: 600; line-height: 1.03; letter-spacing: -0.01em; text-wrap: balance; }
+.dsm-text { margin: 18px 0 0; max-width: 40ch; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.65; color: var(--dsm-soft); text-wrap: pretty; }
+.dsm-hint { display: inline-flex; align-items: center; gap: 8px; margin: 26px 0 0; font-size: 13px; font-weight: 600; color: var(--dsm-rose); }
+.dsm-hint svg { animation: dsmNudge 1.8s ease-in-out infinite; }
+@keyframes dsmNudge { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 4px; } }
+.dsm-actions { margin: 26px 0 0; }
+.dsm-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 28px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #fff; background: var(--dsm-rose); box-shadow: 0 12px 28px rgba(143, 65, 82, 0.28); transition: translate 220ms ease, box-shadow 220ms ease, background-color 220ms ease; }
+.dsm-btn:hover { translate: 0 -2px; background: #7a3445; box-shadow: 0 16px 34px rgba(143, 65, 82, 0.34); }
+.dsm :is(a, button):focus-visible { outline: 2px solid var(--dsm-rose); outline-offset: 3px; }
+
+/* ---------------- controls ---------------- */
+.dsm-controls { position: absolute; right: 24px; bottom: 20px; z-index: 4; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 252, 247, 0.94); box-shadow: 0 6px 20px rgba(92, 52, 40, 0.16); }
+.dsm-steps { display: flex; }
+.dsm-controls button { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 13px; border: 0; border-radius: 999px; background: none; font-size: 13px; font-weight: 600; color: #5d4640; cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+.dsm-controls button:hover { background: rgba(176, 86, 106, 0.14); }
+.dsm-steps button[aria-current] { color: #fff; background: var(--dsm-rose); }
+.dsm-controls .dsm-toggle { padding: 0; }
+
+/* ---------------- phones and upright screens: the scene above, the words below ---------------- */
+@media (max-aspect-ratio: 11/10) {
+  .dsm { height: 430vh; height: 430svh; }
+  .dsm-veil { background: linear-gradient(180deg, rgba(253, 248, 240, 0) 56%, rgba(253, 248, 240, 0.96) 67%); }
+  .dsm-words { inset: 67% 22px auto; width: auto; transform: none; text-align: center; }
+  .dsm-kicker { margin-bottom: 6px; font-size: 11px; }
+  .dsm-title { font-size: clamp(27px, 7.4vw, 50px); }
+  .dsm-text { margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }
+  .dsm-hint { margin-top: 8px; }
+  .dsm-actions { margin-top: 12px; }
+  .dsm-btn { min-height: 44px; padding: 0 22px; font-size: 14px; }
+  .dsm-controls { right: auto; left: 50%; bottom: 8px; translate: -50%; }
+}
+@media (max-width: 479px) {
+  .dsm-controls button { padding: 0 10px; font-size: 12px; }
+}
+/* ---------------- a phone on its side ---------------- */
+@media (max-height: 520px) and (min-aspect-ratio: 11/10) {
+  .dsm-words { top: 44%; width: 38vw; }
+  .dsm-kicker { margin-bottom: 6px; font-size: 10px; }
+  .dsm-title { font-size: 26px; }
+  .dsm-text { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
+  .dsm-hint, .dsm-actions { margin-top: 10px; }
+  .dsm-btn { min-height: 40px; padding: 0 16px; font-size: 13px; }
+  .dsm-controls { bottom: 10px; }
+}
+
+/* ---------------- one still picture (reduced motion, saving data) and no WebGL ---------------- */
+.dsm.is-still { height: auto; }
+.is-still .dsm-stage { position: static; height: auto; padding: 0 0 64px; overflow: visible; background: linear-gradient(180deg, #f6eee2, #fbf8f3); }
+.is-still .dsm-veil { display: none; }
+.is-still .dsm-scene { position: relative; inset: auto; height: min(86vw, 620px); }
+.dsm-photo { display: block; width: 100%; height: min(64vw, 520px); object-fit: cover; }
+.is-still .dsm-words, .is-still .dsm-words.is-0 { position: static; width: auto; max-width: 640px; margin: 40px auto 0; padding: 0 20px; opacity: 1; transform: none; text-align: center; }
+.is-still .dsm-text { margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .dsm-hint svg { animation: none; }
+  .dsm-btn { transition: none; }
+}

@@ -101,6 +101,20 @@ export const HERO_IMAGES = {
 // =====================================================
 
 export const ORIGINAL_HERO_SLIDES = [
+  // Opening slide: a vase of today's flowers in live 3D (components/home/default/HeroBouquet.jsx)
+  {
+    id: 'fresh-today',
+    live: true,
+    image: 'heroAtelierEditorial',
+    eyebrow: 'FRESH EVERY DAY · 803 DANFORTH AVE',
+    heading: 'Today Is In Full Bloom',
+    description:
+      'Roses, lilies, tulips and daisies, chosen by hand and arranged in our Toronto studio. Order before 2:00 PM and we deliver the same day across Toronto & the GTA.',
+    cta: 'Shop All Flowers',
+    to: '/shop-all',
+    footerNote: 'Tap the flowers and watch them open again',
+  },
+
   {
     id: 'christmas',
     eyebrow: 'CHRISTMAS HOLIDAYS · PRE-ORDER NOW',
@@ -133,6 +147,20 @@ export const ORIGINAL_HERO_SLIDES = [
     cta: 'Shop Birthday Flowers',
     to: '/birthday',
     footerNote: 'Hand-Tied Daily at 803 Danforth Ave · Free Handwritten Card',
+  },
+
+  // Two gold rings in a bed of roses, in live 3D (components/home/default/ringScene.js); the picture shows without WebGL.
+  // The words are those of the anniversary page (occasion/occasionConfig.js)
+  {
+    id: 'anniversary',
+    image: 'heroJustBecause',
+    eyebrow: 'CELEBRATE YOUR LOVE STORY',
+    heading: 'Celebrating Love Through the Years',
+    description:
+      'Timeless roses in blush, champagne and ivory — thoughtful anniversary flowers to honour every chapter you have written together.',
+    cta: 'Shop Anniversary Flowers',
+    to: '/anniversary',
+    footerNote: 'Hand-Selected Roses · Same-Day Toronto Delivery · Free Gift Message',
   },
 
   {

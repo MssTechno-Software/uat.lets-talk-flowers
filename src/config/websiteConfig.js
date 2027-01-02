@@ -1,5 +1,5 @@
 export const websiteConfig = {
-  activeTheme: 'newyear', // 'christmas' | 'newyear' (with the countdown to midnight in Toronto) | 'default'
+  activeTheme: 'default', // 'christmas' | 'newyear' (with the countdown to midnight in Toronto) | 'default'
   
   // Google Analytics 4 measurement ID ('G-XXXXXXXXXX', Google Analytics › Admin › Data streams).
   // Empty: no analytics at all. Filled in: visits to letstalkflowers.ca are counted and the Privacy Policy says so.

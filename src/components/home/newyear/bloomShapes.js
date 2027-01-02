@@ -484,7 +484,7 @@ export function bentPlate([low, bottom], [high, top], half) {
 // ---------------- plans ----------------
 
 /** The turn that points a flower (which looks along z) towards a direction. */
-function facing(x, y, z) {
+export function facing(x, y, z) {
   const size = Math.hypot(x, y, z) || 1;
   const w = 1 + z / size;
   const q = [-y / size, x / size, 0, w];

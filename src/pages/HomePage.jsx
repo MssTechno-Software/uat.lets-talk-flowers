@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Gift, Phone, Sparkles } from 'lucide-react';
 import { getHomeProducts } from '../api/bigcommerce.js';
@@ -24,14 +24,17 @@ import ChristmasWorkshop from '../components/home/ChristmasWorkshop.jsx';
 import { HeroCarousel } from '../components/home/HeroCarousel.jsx';
 import { HomeFaq } from '../components/home/HomeFaq.jsx';
 import { LoveReviewsSection } from '../components/home/LoveReviewsSection.jsx';
-import { DefaultBackdrop, ShopAllFlowersSection } from '../components/home/default/DefaultHome.jsx';
+import { DefaultBackdrop, GiftCard3D, ShopAllFlowersSection } from '../components/home/default/DefaultHome.jsx';
+import { GiftSection } from '../components/home/default/GiftSection.jsx';
+import { LiveBlooms } from '../components/home/default/LiveBlooms.jsx';
+import { useHomeMotion } from '../components/home/default/useHomeMotion.js';
 import { Burst, NewYearBackdrop, NewYearIntro, NewYearSeal } from '../components/home/newyear/NewYearBackdrop.jsx';
 import NewYearStudio from '../components/home/newyear/NewYearStudio.jsx';
 import { AmbientBalloons } from '../components/home/newyear/AmbientBalloons.jsx';
 import { CategoryCard } from '../components/shop/CategoryCard.jsx';
 import { HorizontalProductCarousel } from '../components/shop/HorizontalProductCarousel.jsx';
 import { ProductCard } from '../components/shop/ProductCard.jsx';
-import { isWeddingEnabled } from '../config/websiteConfig.js';
+import { OCCASION_PHOTOS, homeOccasionCards } from '../data/homeOccasions.js';
 import { MEDIA } from '../data/media.js';
 import { BUSINESS_INFO } from '../data/site.js';
 import { HomeThemeProvider, useHomeTheme } from '../theme/HomeThemeProvider.jsx';
@@ -42,83 +45,11 @@ const MidnightDoors = lazy(() => import('../components/home/newyear/MidnightDoor
 const FirstMinute = lazy(() => import('../components/home/newyear/FirstMinute.jsx'));
 const WishForTheYear = lazy(() => import('../components/home/newyear/WishForTheYear.jsx'));
 
+// Everyday theme: a morning at the flower shop in 3D, downloaded only while that theme is active
+const ShopMorning = lazy(() => import('../components/home/default/ShopMorning.jsx'));
+
 // The flower studio: weddings, large events, brand activations and appointments (every theme)
 const FlowerStudio = lazy(() => import('../components/home/FlowerStudio.jsx'));
-
-const SHOW_WEDDINGS_CARD = isWeddingEnabled('homeCard');
-// The store has no Thank You category of its own: its flowers are on the Thanksgiving page.
-const THANK_YOU_CARD = { id: 'thank-you', name: 'Thank You', image: MEDIA.orchids.src, to: '/thanksgiving' };
-
-// Homepage occasion cards are navigation cards. They use the existing rectangular
-// CategoryCard design and remain visible independently of the BigCommerce category tree.
-const HOME_OCCASIONS = [
-  {
-    id: 'birthday',
-    name: 'Birthday',
-    image: MEDIA.pinkBouquet.src,
-    to: '/birthday',
-  },
-  {
-    id: 'anniversary',
-    name: 'Anniversary',
-    image: MEDIA.liliesRoses.src,
-    to: '/anniversary',
-  },
-  {
-    id: 'christmas-holidays',
-    name: 'Christmas Holidays',
-    image: MEDIA.amaryllis.src,
-    badge: 'PRE-ORDER',
-    to: '/christmas-holidays',
-  },
-  {
-    id: 'romance',
-    name: 'Love & Romance',
-    image: MEDIA.blushBouquet.src,
-    to: '/love-and-romance',
-  },
-  // The Weddings card (websiteConfig.weddings.homeCard) takes this slot, and Thank You follows Sympathy.
-  SHOW_WEDDINGS_CARD
-    ? { id: 'weddings', name: 'Weddings', image: MEDIA.weddingHinduMandap.src, to: '/weddings' }
-    : THANK_YOU_CARD,
-  {
-    id: 'new-baby',
-    name: 'New Baby',
-    image: MEDIA.pinkBouquet.src,
-    to: '/new-baby',
-  },
-  {
-    id: 'corporate',
-    name: 'Corporate',
-    image: MEDIA.bridalBouquet.src,
-    to: '/corporate',
-  },
-  {
-    id: 'sympathy-funerals',
-    name: 'Sympathy, Funerals & Condolence',
-    image: MEDIA.bannerSympathyWhite.src,
-    to: '/sympathy-funerals',
-  },
-  ...(SHOW_WEDDINGS_CARD ? [THANK_YOU_CARD] : []),
-  {
-    id: 'thanksgiving',
-    name: 'Thanksgiving',
-    image: MEDIA.amaryllis.src,
-    to: '/thanksgiving',
-  },
-  {
-    id: 'easter',
-    name: 'Easter',
-    image: MEDIA.blushBouquet.src,
-    to: '/easter',
-  },
-  {
-    id: 'eid-flowers',
-    name: 'Eid Flowers',
-    image: MEDIA.bridalBouquet.src,
-    to: '/eid-flowers',
-  },
-];
 
 // Best-seller filter tabs (original labels). Each tab's products and round thumbnail are live BigCommerce data.
 const BESTSELLER_TABS = [
@@ -467,8 +398,8 @@ function SectionUnavailable({ what }) {
   );
 }
 
-function HomeHeading({ title = HOME_H1 }) {
-  return <h1 className="ltf-sr-only">{title}</h1>;
+function HomeHeading() {
+  return <h1 className="ltf-sr-only">{HOME_H1}</h1>;
 }
 
 function HomePageContent() {
@@ -522,17 +453,22 @@ function HomePageContent() {
     : christmas.loading && !christmas.data;
   const carouselSource = isNewYearTheme ? newYearBest : christmas;
   const isDefaultTheme = !isChristmasTheme && !isNewYearTheme;
+  const page = useRef(null);
+  useHomeMotion(page, isDefaultTheme);
 
   // Seasonal wrappers: the New Year theme swaps decorations only; section content is shared.
   const SeasonBackdrop = isNewYearTheme ? NewYearBackdrop : isChristmasTheme ? ChristmasBackdrop : DefaultBackdrop;
-  // The Christmas Holidays card is seasonal; after Christmas the next existing occasion takes its slot.
-  const occasionCards = (
-    isChristmasTheme ? HOME_OCCASIONS : HOME_OCCASIONS.filter((o) => o.id !== 'christmas-holidays')
-  ).slice(0, 8);
+  const occasionCards = homeOccasionCards(isChristmasTheme).map((o) => ({
+    ...o,
+    image: MEDIA[o.photo].src,
+    webp: MEDIA[o.photo].webp,
+    imageAlt: OCCASION_PHOTOS[o.photo].alt,
+  }));
   const sym = isChristmasTheme ? SYMPATHY_CHRISTMAS : isNewYearTheme ? SYMPATHY_NEW_YEAR : SYMPATHY_DEFAULT;
 
   return (
     <div
+      ref={page}
       className={`ltf home-root${isNewYearTheme ? ' is-newyear' : ''}${isDefaultTheme ? ' is-default' : ''}`}
       style={{
         background: isNewYearTheme
@@ -562,19 +498,10 @@ function HomePageContent() {
       }}
     >
       <Seo meta={homeMeta()} />
-      <PageTitle
-        title={
-          isChristmasTheme
-            ? "Let's Talk Flowers | Christmas Flowers in Toronto, Canada"
-            : isNewYearTheme
-              ? "Let's Talk Flowers | New Year Flowers in Toronto, Canada"
-              : homeMeta().title
-        }
-      />
+      {/* The same title and h1 in every theme, and the same as in the served HTML: this is the page that ranks for "florist Toronto". */}
+      <PageTitle title={homeMeta().title} />
       {/* The page's single h1 for search engines and screen readers (visually hidden; the hero slides use h2). */}
-      <HomeHeading
-        title={isChristmasTheme ? 'Christmas Flowers in Toronto' : isNewYearTheme ? 'New Year Flowers in Toronto' : HOME_H1}
-      />
+      <HomeHeading />
       {/* 1. HERO */}
       <HeroCarousel />
       {/* New Year only: a rare balloon drifting through the page once the hero is out of view */}
@@ -640,6 +567,16 @@ function HomePageContent() {
         </div>
       </SeasonBackdrop>
 
+      {/* Everyday only: a morning at the flower shop, a 3D story that runs with the scrolling */}
+      {isDefaultTheme && (
+        <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+          <ShopMorning />
+        </Suspense>
+      )}
+
+      {/* Everyday only: the live products of the Love & Romance page, beside a heart of roses in 3D */}
+      {isDefaultTheme && <GiftSection kind="love" />}
+
       {/* 3. FEATURED PRODUCTS: Christmas carousel · New Year Best Sellers · Default: Shop All Flowers grid */}
       {isNewYearTheme ? (
         <HorizontalProductCarousel
@@ -682,6 +619,9 @@ function HomePageContent() {
       ) : (
         <ShopAllFlowersSection />
       )}
+
+      {/* Everyday only: the live products of the Birthday page, beside a cake, presents and balloons in 3D */}
+      {isDefaultTheme && <GiftSection kind="birthday" />}
 
       {/* New Year only: The Midnight Bloom Atelier, right after the best sellers */}
       {isNewYearTheme && <NewYearStudio />}
@@ -890,6 +830,7 @@ function HomePageContent() {
                 <span>✦</span>
               </div>
             </div>
+            {isDefaultTheme && <LiveBlooms scene="lilies" />}
             <div className="home-sym-under">
               <span className="home-sym-under-line" />
               <p>Made With Love, Delivered With Care</p>
@@ -1007,7 +948,9 @@ function HomePageContent() {
               <PineDecoration id="dr" />
             </div>
           </>
-        ) : null}
+        ) : (
+          <LiveBlooms scene="sprays" />
+        )}
 
         <div className="home-quote-inner">
           <div className="home-quote-head">
@@ -1057,6 +1000,7 @@ function HomePageContent() {
                 Danforth Ave.
               </p>
             </div>
+            {isDefaultTheme && <GiftCard3D />}
             <Link to="/gift-cards" className="home-gift-btn">
               <span>Shop Floral Gift Cards</span>
               <ChevronRight size={16} />
